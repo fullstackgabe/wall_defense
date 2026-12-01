@@ -2,7 +2,7 @@ extends Control
 
 ## Seletor de torre em anel (estilo Kingdom Rush), aberto em volta do slot clicado.
 ##  - Slot livre: um botão redondo por torre, com o desenho dela e o preço embaixo. Passar
-##    o mouse mostra nome, dano, alcance e cadência (sem círculo de alcance, pedido do usuário). Sem
+##    o mouse mostra o nome e uma frase curta (`desc`). Sem
 ##    ouro o botão fica cinza; libera sozinho quando o ouro chega (GameState.gold_changed).
 ##  - Slot com torre: nome da torre em cima e botão "Vender +N" embaixo.
 ## O nó fica no mundo, na posição do slot, com scale = 1/zoom (main.gd) para manter o
@@ -16,8 +16,10 @@ signal cancelled
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
 const TOWER_DEFS := [
 	{"type": "archer",      "label": "Torre de Flecha", "cost": 50,  "locked": false,
+	 "desc": "Rápida",
 	 "script": "res://archer_tower.gd"},
 	{"type": "dragonglass", "label": "Vidro de Dragão", "cost": 100, "locked": false,
+	 "desc": "Forte · mata o Night King",
 	 "script": "res://dragonglass_tower.gd"},
 ]
 
@@ -114,6 +116,7 @@ func _build_ui() -> void:
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info_label = Label.new()
 	_info_label.add_theme_font_size_override("font_size", 12)
+	_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info_label.add_theme_color_override("font_color", Styles.SNOW)
 	_info.add_child(_info_label)
 	_info.visible = false
@@ -185,20 +188,13 @@ func _refresh_buttons() -> void:
 		b[2].modulate = Color.WHITE if can else Color(0.7, 0.7, 0.7)
 
 func _on_hover(d: Dictionary) -> void:
-	var s: Dictionary = _stats[d.type]
-	var txt := "%s\ndano %d · alcance %d · 1 tiro a cada %s s" % [
-		d.label, int(s.damage), int(s.range), str(snappedf(s.rate, 0.1)).replace(".", ",")]
-	if s.boss > 1.0:
-		txt += "\ndano ×%d no Night King" % int(s.boss)
-	if GameState.gold < d.cost:
-		txt += "\nfaltam %d de ouro" % (d.cost - GameState.gold)
+	## Texto curto: nome + uma frase (pedido do usuário; os números ficam no CLAUDE.md).
+	var txt: String = "%s\n%s" % [d.label, d.get("desc", "")]
 	_info_label.text = txt
 	_info.reset_size()
 	var sz := _info.get_combined_minimum_size()
 	_info.position = Vector2(-sz.x / 2.0, -RING_R - BTN_D / 2.0 - sz.y - 10)
 	_info.visible = true
-	_hover_range = s.range
-	queue_redraw()
 
 func _on_unhover() -> void:
 	_info.visible = false

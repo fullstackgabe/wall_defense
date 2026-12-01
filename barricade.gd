@@ -2,14 +2,12 @@ class_name Barricade
 extends Node2D
 
 ## Barricada de estacas na estrada do meio do pátio: o Night King (caminho C) para e
-## quebra antes de seguir. Quebrada, mostra o botão "Reconstruir" (paga ouro, libera em
-## tempo real quando o ouro chega).
+## quebra antes de seguir. Quebrada, fica quebrada até o fim da partida (não dá para
+## reconstruir — decisão do usuário; volta só quando a partida recomeça).
 
 const _HpBar = preload("res://hp_bar.gd")
-const Styles = preload("res://styles.gd")
 
 const MAX_HP       := 300.0
-const REBUILD_COST := 30
 const WIDTH_PX     := 100.0    ## largura no mundo: fecha a estrada (56 px) e vaza um pouco; fica na frente das torres do pátio (y-sort)
 const BLOCK_RANGE  := 34.0     ## o inimigo para a essa distância e começa a bater
 
@@ -18,7 +16,7 @@ var texture: Texture2D = null   ## opcional: outra arte (definir antes do add_ch
 var _shadow_w := 0.0   ## largura da sombra no chão (= largura do desenho)
 var _sprite: Sprite2D
 var _bar: Node2D
-var _btn: Button
+var _body_shape: CollisionShape2D   ## colisão física (camada 1, a mesma da Muralha): o Jon não atravessa
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -36,26 +34,10 @@ func _ready() -> void:
 		-(used.end.y - tex.y / 2.0) * k)
 	_shadow_w = float(used.size.x) * k
 	add_child(_sprite)
+	_build_collision()
 	_bar = _HpBar.new(func(): return hp / MAX_HP, -float(used.size.y) * k - 8.0)
 	add_child(_bar)
-	_build_button()
-	GameState.gold_changed.connect(func(_v): _refresh_button())
 	_set_broken(false)
-
-func _build_button() -> void:
-	_btn = Button.new()
-	_btn.text = "Reconstruir · %d" % REBUILD_COST
-	_btn.add_theme_font_size_override("font_size", 14)
-	Styles.gold_button(_btn, Styles.GOLD.darkened(0.2), Styles.GOLD)
-	_btn.add_theme_stylebox_override("disabled", Styles.flat(Styles.GOLD.darkened(0.6), 6))
-	_btn.add_theme_color_override("font_color", Styles.NIGHT)
-	_btn.add_theme_color_override("font_disabled_color", Styles.NIGHT.lightened(0.3))
-	_btn.custom_minimum_size = Vector2(150, 30)
-	_btn.size = Vector2(150, 30)
-	_btn.position = Vector2(-75, -50)
-	_btn.z_index = 40
-	_btn.pressed.connect(_on_rebuild)
-	add_child(_btn)
 
 ## Sombra no chão, atrás e um pouco para a direita: faz a barricada parecer em pé
 ## (sem ela, a arte de frente parece pintada na estrada).
@@ -71,6 +53,21 @@ func _draw() -> void:
 		pts.append(Vector2(6.0 + cos(a) * rx, -3.0 + sin(a) * ry))
 	draw_colored_polygon(pts, c)
 
+## Faixa sólida no pé da barricada, na largura do desenho. O Jon (CharacterBody2D, mask 1)
+## esbarra e desliza para as pontas. Os inimigos não usam física: o Night King para pelo
+## BLOCK_RANGE e quebra.
+func _build_collision() -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask  = 0
+	_body_shape = CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(_shadow_w * 0.92, 16.0)
+	_body_shape.shape = rect
+	_body_shape.position = Vector2(0.0, -6.0)
+	body.add_child(_body_shape)
+	add_child(body)
+
 ## true enquanto está de pé (bloqueia o caminho).
 func is_up() -> bool:
 	return hp > 0.0
@@ -84,17 +81,7 @@ func take_damage(amount: float) -> void:
 
 func _set_broken(broken: bool) -> void:
 	queue_redraw()
+	if _body_shape:
+		_body_shape.set_deferred("disabled", broken)   ## quebrada: todo mundo passa
 	_sprite.visible = not broken
 	_bar.visible    = not broken
-	_btn.visible    = broken
-	_refresh_button()
-
-func _refresh_button() -> void:
-	if _btn:
-		_btn.disabled = GameState.gold < REBUILD_COST
-
-func _on_rebuild() -> void:
-	if is_up() or not GameState.spend_gold(REBUILD_COST):
-		return
-	hp = MAX_HP
-	_set_broken(false)

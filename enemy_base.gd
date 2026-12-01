@@ -15,7 +15,7 @@ var sprite_px: float     = 80.0   ## tamanho do canvas do sprite no mundo (o per
 var is_immune: bool     = false   ## immune to normal projectiles (Night King)
 var melee_damage: float = 25.0     ## dano por golpe no herói (definido no _setup de cada inimigo)
 
-const MELEE_RANGE  := 52.0
+const MELEE_RANGE  := 64.0   ## era 52; personagens ficaram 1,4× maiores (01/12/2026)
 const MELEE_RATE   := 1.0
 
 var _follower

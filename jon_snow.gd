@@ -15,17 +15,20 @@ const HOLE_X_RIGHT := 22 * 40        ## 880
 const HOLE_X_MID   := (HOLE_X_LEFT + HOLE_X_RIGHT) / 2.0  ## 800
 
 const MOVE_SPEED    := 80.0
-const MELEE_RANGE   := 52.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
+const MELEE_RANGE   := 64.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
 const BODY_RADIUS   := 12.0
-const CHASE_RANGE   := 160.0
-const ATTACK_DAMAGE := 14.0   ## 11 → 18 → 14 (equilíbrio 01/12/2026)
-const MAX_HP        := 250.0  ## 200 → 300 → 250
+const CHASE_RANGE   := 100.0     ## só vai atrás de inimigo a até 100 px (era 160; pedido do usuário)
+const ATTACK_DAMAGE := 16.0   ## 11 → 18 → 14 → 16 (equilíbrio 01/12/2026: meio-termo)
+const MAX_HP        := 280.0  ## 200 → 300 → 250 → 280
+const REGEN_DELAY   := 4.0       ## s sem levar nem dar golpe para começar a recuperar vida
+const REGEN_RATE    := 0.04      ## fração da vida máxima recuperada por segundo fora de combate
 const SEL_COLOR     := Color(0.3, 0.8, 1.0, 0.55)
 const WAYPOINT_DIST := 6.0
 
 var hp: float              = MAX_HP
 var _selected: bool        = false
 var _locked_target: Node2D = null
+var _since_combat := 0.0          ## s desde o último golpe dado ou recebido
 var _anim
 var _dir: String  = "south"
 var _path: Array  = []
@@ -46,7 +49,7 @@ func _ready() -> void:
 	add_to_group("heroes")
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
-	_anim.setup("jon_snow", 88.0)   ## 80 ficava pequeno demais (pedido do usuário, 26/10/2026)
+	_anim.setup("jon_snow", 123.0)   ## 80 ficava pequeno demais (pedido do usuário, 26/10/2026)
 	_anim.attack_hit.connect(_on_attack_hit)
 	var bar := _HpBar.new(func(): return hp / MAX_HP, _anim.head_y - 8.0)
 	bar.color_full = Color(0.1, 0.7, 0.9)
@@ -58,6 +61,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if hp <= 0.0:
 		return
+
+	## Recupera vida quando fica um tempo fora de combate
+	_since_combat += delta
+	if _since_combat >= REGEN_DELAY and hp < MAX_HP:
+		hp = minf(MAX_HP, hp + MAX_HP * REGEN_RATE * delta)
 
 	## Quem está batendo nele tem prioridade; senão, o inimigo mais próximo
 	var attacker := _find_attacker()
@@ -133,7 +141,37 @@ func _set_destination(dest: Vector2) -> void:
 		return
 	_path = _compute_path(dest)
 
+## Caminho até o destino, contornando barricadas de pé (o Jon tem colisão com elas).
 func _compute_path(dest: Vector2) -> Array:
+	return _detour_barricades(global_position, _compute_path_raw(dest))
+
+## Se um trecho do caminho atravessa uma barricada de pé, troca por dois pontos que
+## passam pela ponta mais perto (acima e abaixo dela).
+func _detour_barricades(start: Vector2, path: Array) -> Array:
+	var out: Array = []
+	var prev := start
+	for p in path:
+		for b in get_tree().get_nodes_in_group("barricades"):
+			if not (is_instance_valid(b) and b.is_up()):
+				continue
+			var half: float = b._shadow_w * 0.46 + BODY_RADIUS + 8.0
+			var by: float = b.global_position.y - 6.0
+			var bx: float = b.global_position.x
+			if (prev.y - by) * (p.y - by) >= 0.0:
+				continue                       ## não cruza a linha da barricada
+			var t: float = (by - prev.y) / (p.y - prev.y)
+			var cx: float = prev.x + (p.x - prev.x) * t
+			if absf(cx - bx) > half:
+				continue                       ## cruza fora dela
+			var side_x: float = bx - half if (prev.x + p.x) / 2.0 <= bx else bx + half
+			var dir: float = signf(p.y - prev.y)
+			out.append(Vector2(side_x, by - dir * 24.0))
+			out.append(Vector2(side_x, by + dir * 24.0))
+		out.append(p)
+		prev = p
+	return out
+
+func _compute_path_raw(dest: Vector2) -> Array:
 	## Floresta: só anda pelas estradas (o mapa, pai do Jon, conhece o traçado).
 	var from_forest := global_position.y < WALL_Y_TOP
 	var dest_forest := dest.y < WALL_Y_TOP
@@ -216,9 +254,11 @@ func _on_attack_hit() -> void:
 	if is_instance_valid(_locked_target) and \
 	   global_position.distance_to(_locked_target.global_position) <= MELEE_RANGE:
 		_locked_target.take_damage(ATTACK_DAMAGE)
+		_since_combat = 0.0
 
 func take_damage(amount: float) -> void:
 	hp -= amount
+	_since_combat = 0.0
 	queue_redraw()
 	if hp <= 0.0:
 		queue_free()
