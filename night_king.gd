@@ -3,8 +3,8 @@ extends "res://enemy_base.gd"
 
 func _setup() -> void:
 	## Dobro do Jon Snow (MAX_HP 200, ATTACK_DAMAGE 11) — pedido do usuário, 26/10/2026.
-	max_hp       = 400.0
-	hp           = 400.0
+	max_hp       = 600.0   ## era 400 (equilíbrio 01/12/2026)
+	hp           = 600.0
 	move_speed   = 45.0
 	lives_damage = 3      ## passou = perde 3 vidas (todas, no começo)
 	gold_reward  = 50

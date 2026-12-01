@@ -69,11 +69,15 @@ func start_path(path: Array) -> void:
 func get_progress() -> float:
 	return _follower.get_progress()
 
+func get_remaining() -> float:
+	return _follower.get_remaining()
+
 # ---------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_engaged_hero):
-		if global_position.distance_to(_engaged_hero.global_position) > MELEE_RANGE * 1.5:
+		if global_position.distance_to(_engaged_hero.global_position) > MELEE_RANGE * 1.5 \
+				or (_engaged_hero.has_method("is_up") and not _engaged_hero.is_up()):
 			_engaged_hero = null
 		else:
 			var dir_to_hero := _vec_to_dir(
@@ -88,6 +92,12 @@ func _process(delta: float) -> void:
 	var hero := _find_free_hero()
 	if hero != null:
 		_engaged_hero = hero
+		return
+
+	## Barricada de pé no caminho: para e quebra (usa o mesmo golpe do combate com o herói).
+	var bar := _find_blocking_barricade()
+	if bar != null:
+		_engaged_hero = bar
 		return
 
 	if _follower.is_finished():
@@ -111,6 +121,13 @@ func _find_free_hero() -> Node2D:
 				break
 		if not already_engaged:
 			return hero
+	return null
+
+func _find_blocking_barricade() -> Node2D:
+	for b in get_tree().get_nodes_in_group("barricades"):
+		if is_instance_valid(b) and b.is_up() \
+				and global_position.distance_to(b.global_position) <= b.BLOCK_RANGE:
+			return b
 	return null
 
 func _on_attack_hit() -> void:

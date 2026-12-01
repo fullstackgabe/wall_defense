@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dw2c3nho0lo5g"
-path="res://.godot/imported/boulder.png-fc1e84e859cab4872a032a248ebf60b7.ctex"
+uid="uid://t54bswwqnh88"
+path="res://.godot/imported/east.png-8e69c3eddbdff2e78c7b910d230e0b9e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://projectiles/boulder.png"
-dest_files=["res://.godot/imported/boulder.png-fc1e84e859cab4872a032a248ebf60b7.ctex"]
+source_file="res://characters/archer_tower/ballista/east.png"
+dest_files=["res://.godot/imported/east.png-8e69c3eddbdff2e78c7b910d230e0b9e.ctex"]
 
 [params]
 

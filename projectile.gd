@@ -18,17 +18,22 @@ func setup(target: Node2D, dmg: float, spd: float) -> void:
 ## árvores — sai do alto da torre, que fica na frente dela no y-sort.
 const ARROW_PX := 34.0
 
+## Definidos pela torre antes do add_child.
+var texture_path: String = "res://projectiles/arrow.png"
+var angle_offset: float  = 0.0      ## ângulo para onde a ponta aponta no PNG
+var size_px:      float  = ARROW_PX
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 20
 	_sprite = Sprite2D.new()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var p := "res://projectiles/arrow.png"
+	var p := texture_path
 	if ResourceLoader.exists(p):
 		_sprite.texture = load(p)
 		var tw := float(_sprite.texture.get_width())
 		var th := float(_sprite.texture.get_height())
-		_sprite.scale = Vector2.ONE * (ARROW_PX / maxf(tw, th))
+		_sprite.scale = Vector2.ONE * (size_px / maxf(tw, th))
 	add_child(_sprite)
 
 func _process(delta: float) -> void:
@@ -45,7 +50,7 @@ func _process(delta: float) -> void:
 		return
 
 	global_position += to.normalized() * speed * delta
-	rotation = to.angle()
+	rotation = to.angle() - angle_offset
 
 func _aim_point(t: Node2D) -> Vector2:
 	return t.body_center() if t.has_method("body_center") else t.global_position

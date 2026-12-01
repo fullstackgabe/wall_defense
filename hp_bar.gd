@@ -17,7 +17,7 @@ var _ratio := -1.0
 func _init(fn: Callable, y_offset: float) -> void:
 	ratio_fn = fn
 	position = Vector2(0.0, y_offset)
-	z_index  = 50
+	z_index  = 30   ## acima de árvores/torres/portão; abaixo do menu de torre (200)
 
 func _process(_delta: float) -> void:
 	var r: float = clampf(ratio_fn.call(), 0.0, 1.0)

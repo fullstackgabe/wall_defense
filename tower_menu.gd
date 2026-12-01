@@ -1,5 +1,13 @@
 extends Control
 
+## Seletor de torre em anel (estilo Kingdom Rush), aberto em volta do slot clicado.
+##  - Slot livre: um botão redondo por torre, com o desenho dela e o preço embaixo. Passar
+##    o mouse mostra nome, dano, alcance e cadência (sem círculo de alcance, pedido do usuário). Sem
+##    ouro o botão fica cinza; libera sozinho quando o ouro chega (GameState.gold_changed).
+##  - Slot com torre: nome da torre em cima e botão "Vender +N" embaixo.
+## O nó fica no mundo, na posição do slot, com scale = 1/zoom (main.gd) para manter o
+## tamanho na tela. Fecha ao clicar fora do anel.
+
 const Styles = preload("res://styles.gd")
 
 signal tower_chosen(tower_type, pad)
@@ -7,132 +15,202 @@ signal cancelled
 
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
 const TOWER_DEFS := [
-	{"type": "archer",     "label": "Torre de Flecha",   "cost": 50,  "locked": false},
-	{"type": "barracks",   "label": "Quartel da Patrulha", "cost": 70,  "locked": true},
-	{"type": "catapult",   "label": "Catapulta",         "cost": 100, "locked": true},
-	{"type": "dragonglass","label": "Vidro de Dragão",   "cost": 120, "locked": true},
+	{"type": "archer",      "label": "Torre de Flecha", "cost": 50,  "locked": false,
+	 "script": "res://archer_tower.gd"},
+	{"type": "dragonglass", "label": "Vidro de Dragão", "cost": 100, "locked": false,
+	 "script": "res://dragonglass_tower.gd"},
 ]
 
 const SELL_REFUND := 0.6   ## fração do custo devolvida ao vender a torre
 
-const PANEL_W  := 300
-## Área do mundo onde o menu pode aparecer (mapa 1600×880). O menu é escalado por
-## 1/zoom da câmera (em main.gd) para manter o tamanho na tela.
-const WORLD_W := 1600
-const WORLD_H := 880
+const RING_R   := 78.0     ## raio do anel (em px de tela)
+const BTN_D    := 64.0     ## diâmetro dos botões redondos
+const CLOSE_R  := RING_R + BTN_D   ## clicar fora disso fecha
 
 var _current_pad = null
-var _outer: PanelContainer
-var _buttons: Array = []   ## [Button, def] das torres liberadas
-var _build_panel: Control
-var _remove_panel: Control
-var _remove_title: Label
-var _remove_btn:   Button
+var _buttons: Array = []        ## [Button, def, Label do preço]
+var _stats: Dictionary = {}     ## type → {damage, range, rate, icon}
+var _hover_range := 0.0         ## raio (mundo) do círculo de alcance mostrado no hover
+var _info: PanelContainer
+var _info_label: Label
+var _sell_btn: Button
+var _title: Label
 
 func _ready() -> void:
 	visible = false
+	## Por cima de tudo: barras de vida (z 50), botão da barricada (z 60), projéteis (z 20).
+	z_index = 200
+	z_as_relative = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_read_stats()
 	_build_ui()
+	GameState.gold_changed.connect(_on_gold_changed)
+
+## Lê dano/alcance/cadência e o desenho direto dos scripts das torres (fonte única).
+func _read_stats() -> void:
+	for d in TOWER_DEFS:
+		var t = load(d.script).new()
+		_stats[d.type] = {
+			"damage": t.DAMAGE, "range": t.RANGE_PX, "rate": t.FIRE_RATE,
+			"icon": load(t.icon_path if ResourceLoader.exists(t.icon_path) else t.sprite_path),
+			"boss": t.boss_mult,
+		}
+		t.free()
+
+# ---------------------------------------------------------------------------
 
 func _build_ui() -> void:
-	_outer = PanelContainer.new()
-	_outer.custom_minimum_size = Vector2(PANEL_W, 0)
-	_outer.add_theme_stylebox_override("panel",
-		Styles.bordered(Styles.NIGHT, Styles.GOLD, 8, 2))
-	add_child(_outer)
+	var unlocked := TOWER_DEFS.filter(func(d): return not d.locked)
+	var n := unlocked.size()
+	for i in n:
+		var d: Dictionary = unlocked[i]
+		## Espalha os botões no arco de cima do anel (de -150° a -30°).
+		var ang := deg_to_rad(-90.0 + (i - (n - 1) / 2.0) * (120.0 / maxf(1.0, n - 1.0) if n > 1 else 0.0))
+		var center := Vector2(cos(ang), sin(ang)) * RING_R
+		var btn := _round_button(center)
+		## Desenho da torre ocupando o botão (recortado na parte desenhada do PNG).
+		var tex: Texture2D = _stats[d.type].icon
+		var used := tex.get_image().get_used_rect()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = tex
+		atlas.region = Rect2(used)
+		var icon := TextureRect.new()
+		icon.texture = atlas
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.position = Vector2(8, 6)
+		icon.size = Vector2(BTN_D - 16, BTN_D - 14)
+		btn.add_child(icon)
+		var type_copy: String = d.type
+		btn.pressed.connect(_on_tower_btn.bind(type_copy))
+		btn.mouse_entered.connect(_on_hover.bind(d))
+		btn.mouse_exited.connect(_on_unhover)
+		var price := _price_badge(d.cost, center + Vector2(0, BTN_D / 2.0 - 4))
+		_buttons.append([btn, d, price])
 
-	var vbox_outer := VBoxContainer.new()
-	vbox_outer.add_theme_constant_override("separation", 0)
-	_outer.add_child(vbox_outer)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 14)
+	_title.add_theme_color_override("font_color", Styles.SNOW)
+	_title.add_theme_color_override("font_outline_color", Color.BLACK)
+	_title.add_theme_constant_override("outline_size", 6)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.size = Vector2(220, 20)
+	_title.position = Vector2(-110, -RING_R - 12)
+	add_child(_title)
 
-	## ---- BUILD PANEL ----
-	_build_panel = VBoxContainer.new()
-	_build_panel.add_theme_constant_override("separation", 6)
-	vbox_outer.add_child(_build_panel)
+	_sell_btn = _round_button(Vector2(0, RING_R))
+	_sell_btn.add_theme_font_size_override("font_size", 12)
+	var red := Styles.bordered(Color(0.45, 0.0, 0.0), Styles.GOLD, int(BTN_D / 2.0), 2)
+	_sell_btn.add_theme_stylebox_override("normal", red)
+	_sell_btn.add_theme_stylebox_override("hover",
+		Styles.bordered(Color(0.65, 0.0, 0.0), Styles.GOLD, int(BTN_D / 2.0), 2))
+	_sell_btn.add_theme_color_override("font_color", Styles.SNOW)
+	_sell_btn.pressed.connect(func(): _on_tower_btn("__remove__"))
 
-	## Só as torres liberadas (hoje só a de flecha), no mesmo formato do painel de
-	## destruir: nome em cima e um botão largo com o custo.
-	for t in TOWER_DEFS:
-		if not t.locked:
-			_build_tower_block(t)
+	_info = PanelContainer.new()
+	_info.add_theme_stylebox_override("panel", Styles.bordered(Styles.NIGHT, Styles.GOLD, 6, 2))
+	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info_label = Label.new()
+	_info_label.add_theme_font_size_override("font_size", 12)
+	_info_label.add_theme_color_override("font_color", Styles.SNOW)
+	_info.add_child(_info_label)
+	_info.visible = false
+	add_child(_info)
 
-	## ---- REMOVE PANEL ----
-	_remove_panel = VBoxContainer.new()
-	_remove_panel.add_theme_constant_override("separation", 6)
-	_remove_panel.visible = false
-	vbox_outer.add_child(_remove_panel)
-
-	_remove_title = Label.new()
-	_remove_title.add_theme_color_override("font_color", Styles.SNOW)
-	_remove_title.add_theme_font_size_override("font_size", 13)
-	_remove_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_remove_panel.add_child(_remove_title)
-
-	_remove_btn = Button.new()
-	_remove_btn.custom_minimum_size = Vector2(0, 32)
-	_remove_btn.add_theme_font_size_override("font_size", 12)
-	_remove_btn.add_theme_stylebox_override("normal", Styles.flat(Color(0.45, 0.0, 0.0), 6, 8))
-	_remove_btn.add_theme_stylebox_override("hover",  Styles.flat(Color(0.65, 0.0, 0.0), 6, 8))
-	_remove_btn.add_theme_color_override("font_color", Styles.SNOW)
-	_remove_btn.pressed.connect(func(): _on_tower_btn("__remove__"))
-	_remove_panel.add_child(_remove_btn)
-
-func _build_tower_block(t: Dictionary) -> void:
-	var title := Label.new()
-	title.text = t.label
-	title.add_theme_color_override("font_color", Styles.SNOW)
-	title.add_theme_font_size_override("font_size", 13)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_build_panel.add_child(title)
-
+func _round_button(center: Vector2) -> Button:
 	var btn := Button.new()
-	btn.text = "Construir · %d de ouro" % t.cost
-	btn.custom_minimum_size = Vector2(0, 32)
-	btn.add_theme_font_size_override("font_size", 12)
-	Styles.gold_button(btn, Styles.GOLD.darkened(0.2), Styles.GOLD)
-	btn.add_theme_stylebox_override("disabled", Styles.flat(Styles.GOLD.darkened(0.6), 6))
-	btn.add_theme_color_override("font_color", Styles.NIGHT)
-	btn.add_theme_color_override("font_disabled_color", Styles.NIGHT.lightened(0.3))
-	var type_copy: String = t.type
-	btn.pressed.connect(_on_tower_btn.bind(type_copy))
-	_buttons.append([btn, t])
-	_build_panel.add_child(btn)
+	btn.custom_minimum_size = Vector2(BTN_D, BTN_D)
+	btn.size = Vector2(BTN_D, BTN_D)
+	btn.position = center - Vector2(BTN_D, BTN_D) / 2.0
+	var r := int(BTN_D / 2.0)
+	btn.add_theme_stylebox_override("normal",   Styles.bordered(Styles.NIGHT, Styles.GOLD, r, 3))
+	btn.add_theme_stylebox_override("hover",    Styles.bordered(Styles.NIGHT.lightened(0.15), Styles.GOLD.lightened(0.3), r, 3))
+	btn.add_theme_stylebox_override("pressed",  Styles.bordered(Styles.NIGHT.lightened(0.25), Styles.SNOW, r, 3))
+	btn.add_theme_stylebox_override("disabled", Styles.bordered(Color(0.18, 0.18, 0.2), Color(0.35, 0.35, 0.38), r, 3))
+	btn.add_theme_stylebox_override("focus",    StyleBoxEmpty.new())
+	add_child(btn)
+	return btn
+
+func _price_badge(cost: int, center: Vector2) -> Label:
+	var l := Label.new()
+	l.text = str(cost)
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", Styles.NIGHT)
+	l.add_theme_stylebox_override("normal", Styles.flat(Styles.GOLD, 8, 2))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(44, 18)
+	l.position = center - Vector2(22, 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	return l
 
 # ---------------------------------------------------------------------------
 
 func show_at_pad(pad) -> void:
 	_current_pad = pad
-	if pad.is_free():
-		_build_panel.visible  = true
-		_remove_panel.visible = false
+	_hover_range = 0.0
+	_info.visible = false
+	var free: bool = pad.is_free()
+	for b in _buttons:
+		b[0].visible = free
+		b[2].visible = free
+	_sell_btn.visible = not free
+	_title.visible = not free
+	if free:
 		_refresh_buttons()
 	else:
-		_build_panel.visible  = false
-		_remove_panel.visible = true
-		_remove_title.text = _get_tower_label(pad.tower)
-		_remove_btn.text   = "Destruir (+%d)" % sell_value(pad.tower.tower_type)
+		_title.text = _get_tower_label(pad.tower)
+		_sell_btn.text = "Vender\n+%d" % sell_value(pad.tower.tower_type)
+	position = pad.global_position
 	visible = true
-	_outer.reset_size()
-	var panel_h := _outer.get_combined_minimum_size().y
-	size = Vector2(PANEL_W, panel_h)
-	## Acima do slot (o slot fica na base da torre, logo abaixo da muralha)
-	var world_pos: Vector2 = pad.global_position
-	var w := PANEL_W * scale.x
-	var h := panel_h * scale.y
-	var px := world_pos.x - w / 2.0
-	var py := world_pos.y - 24 - h
-	position = Vector2(
-		clamp(px, 4, WORLD_W - w - 4),
-		clamp(py, 4, WORLD_H - h - 4)
-	)
+	queue_redraw()
 
 func hide_menu() -> void:
 	visible = false
 	_current_pad = null
+	_hover_range = 0.0
 	cancelled.emit()
 
+func _on_gold_changed(_value: int) -> void:
+	if visible:
+		_refresh_buttons()
+
 func _refresh_buttons() -> void:
-	for pair in _buttons:
-		pair[0].disabled = GameState.gold < pair[1].cost
+	for b in _buttons:
+		var can: bool = GameState.gold >= b[1].cost
+		b[0].disabled = not can
+		b[0].modulate = Color.WHITE if can else Color(0.75, 0.75, 0.8)
+		b[2].modulate = Color.WHITE if can else Color(0.7, 0.7, 0.7)
+
+func _on_hover(d: Dictionary) -> void:
+	var s: Dictionary = _stats[d.type]
+	var txt := "%s\ndano %d · alcance %d · 1 tiro a cada %s s" % [
+		d.label, int(s.damage), int(s.range), str(snappedf(s.rate, 0.1)).replace(".", ",")]
+	if s.boss > 1.0:
+		txt += "\ndano ×%d no Night King" % int(s.boss)
+	if GameState.gold < d.cost:
+		txt += "\nfaltam %d de ouro" % (d.cost - GameState.gold)
+	_info_label.text = txt
+	_info.reset_size()
+	var sz := _info.get_combined_minimum_size()
+	_info.position = Vector2(-sz.x / 2.0, -RING_R - BTN_D / 2.0 - sz.y - 10)
+	_info.visible = true
+	_hover_range = s.range
+	queue_redraw()
+
+func _on_unhover() -> void:
+	_info.visible = false
+	_hover_range = 0.0
+	queue_redraw()
+
+func _draw() -> void:
+	## Anel em volta do slot.
+	draw_arc(Vector2.ZERO, RING_R, 0.0, TAU, 64, Color(0.0, 0.0, 0.0, 0.35), 10.0)
+	draw_arc(Vector2.ZERO, RING_R, 0.0, TAU, 64, Color(Styles.GOLD, 0.8), 2.0)
+
+# ---------------------------------------------------------------------------
 
 func get_cost(tower_type: String) -> int:
 	for t in TOWER_DEFS:
@@ -162,5 +240,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			if not Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
+			if get_local_mouse_position().length() > CLOSE_R:
 				hide_menu()

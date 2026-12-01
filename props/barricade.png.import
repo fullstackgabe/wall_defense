@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsfsx78p2r4nw"
-path="res://.godot/imported/stopped.png-6f87daa2987f4d5f6272c2947802cbb8.ctex"
+uid="uid://6ldgkn8ajw0q"
+path="res://.godot/imported/barricade.png-65beda6d1c605d58902931458c2d2764.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/barracks_tower/stopped.png"
-dest_files=["res://.godot/imported/stopped.png-6f87daa2987f4d5f6272c2947802cbb8.ctex"]
+source_file="res://props/barricade.png"
+dest_files=["res://.godot/imported/barricade.png-65beda6d1c605d58902931458c2d2764.ctex"]
 
 [params]
 

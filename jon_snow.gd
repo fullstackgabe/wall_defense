@@ -18,8 +18,8 @@ const MOVE_SPEED    := 80.0
 const MELEE_RANGE   := 52.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
 const BODY_RADIUS   := 12.0
 const CHASE_RANGE   := 160.0
-const ATTACK_DAMAGE := 11.0
-const MAX_HP        := 200.0
+const ATTACK_DAMAGE := 14.0   ## 11 → 18 → 14 (equilíbrio 01/12/2026)
+const MAX_HP        := 250.0  ## 200 → 300 → 250
 const SEL_COLOR     := Color(0.3, 0.8, 1.0, 0.55)
 const WAYPOINT_DIST := 6.0
 
@@ -46,7 +46,7 @@ func _ready() -> void:
 	add_to_group("heroes")
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
-	_anim.setup("jon_snow", 100.0)   ## 80 ficava pequeno demais (pedido do usuário, 26/10/2026)
+	_anim.setup("jon_snow", 88.0)   ## 80 ficava pequeno demais (pedido do usuário, 26/10/2026)
 	_anim.attack_hit.connect(_on_attack_hit)
 	var bar := _HpBar.new(func(): return hp / MAX_HP, _anim.head_y - 8.0)
 	bar.color_full = Color(0.1, 0.7, 0.9)

@@ -6,18 +6,19 @@ extends Node2D
 ##     TowerMenu (tower_menu.gd, Control)
 
 const _ArcherTower = preload("res://archer_tower.gd")
+const _DragonglassTower = preload("res://dragonglass_tower.gd")
 const _WaveManager = preload("res://wave_manager.gd")
 const _JonSnow     = preload("res://jon_snow.gd")
 const _Hud         = preload("res://hud.gd")
 const Styles       = preload("res://styles.gd")
 
-const TOWER_SCRIPTS := { "archer": _ArcherTower }
+const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTower }
 const JON_SNOW_SPAWN_CELL := Vector2i(20, 14)
 ## Câmera afastada: o fundo ilustrado (400×224 ×4 = 1600×896) preenche exatamente a
 ## tela de 1280×720 (zoom 720/896 ≈ 0.80); o grid jogável ocupa os primeiros 880 px.
 const CAMERA_ZOOM := 720.0 / 896.0
 const RESPAWN_DELAY := 10.0   ## Jon Snow volta 10 s depois de morrer
-const SPAWN_INTERVAL := 3.0   ## uma horda a cada 3 s, automática (não há mais botão)
+const SPAWN_INTERVAL := 3.5   ## uma horda a cada 3,5 s (3 → 4 → 3,5; equilíbrio 01/12/2026)
 
 @onready var _map:        Node2D  = $Map
 @onready var _tower_menu: Control = $TowerMenu

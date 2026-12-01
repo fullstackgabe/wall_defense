@@ -62,11 +62,29 @@ const _PATH_B_CELLS: Array[Vector2i] = [
 	Vector2i(37,22),                     ## sai pela base
 ]
 
-## Slots de torre — linha 11, simétricos, evitando o buraco (cols 14-17)
-const _PAD_CELLS: Array[Vector2i] = [
-	Vector2i( 4,13), Vector2i( 8,13), Vector2i(12,13), Vector2i(15,13),   ## logo abaixo da muralha
-	Vector2i(24,13), Vector2i(27,13), Vector2i(31,13), Vector2i(35,13),
-	Vector2i(10,19), Vector2i(29,19),                                     ## dentro do pátio
+## Slots de torre — todos em posição exata (px no mundo), medidos no map_bg.png (×4).
+## Duas fileiras de 4 por lado, alinhadas em colunas: x de SLOT_X_LEFT até SLOT_X_RIGHT
+## dividido por igual (e o espelho em volta de x = 800).
+##  - Fileira da Muralha: no meio da faixa de pedra entre a base da Muralha (y 564) e a
+##    estrada (y 632) → y 598. (Antes ficavam em y 540, em cima da faixa escura da base.)
+##  - Fileira do pátio: mesmas 4 colunas, a PATIO_INSET da borda de cima (os de fora e de
+##    dentro também a PATIO_INSET da lateral). Blocos: esquerdo x 136–764, direito x 836–1464, topo y 692.
+const _PAD_CELLS: Array[Vector2i] = []
+const PATIO_INSET := 48.0
+const SLOT_X_LEFT  := 136.0 + PATIO_INSET          ## 184
+const SLOT_X_RIGHT := 764.0 - PATIO_INSET          ## 716
+const SLOT_STEP    := (SLOT_X_RIGHT - SLOT_X_LEFT) / 3.0
+const WALL_ROW_Y   := 598.0
+const PATIO_ROW_Y  := 692.0 + PATIO_INSET          ## 740
+const _PAD_POS: Array[Vector2] = [
+	Vector2(SLOT_X_LEFT,                    WALL_ROW_Y), Vector2(SLOT_X_LEFT + SLOT_STEP,          WALL_ROW_Y),
+	Vector2(SLOT_X_LEFT + 2.0 * SLOT_STEP,  WALL_ROW_Y), Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
+	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT - 2.0 * SLOT_STEP, WALL_ROW_Y),
+	Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, WALL_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,           WALL_ROW_Y),
+	Vector2(SLOT_X_LEFT,                    PATIO_ROW_Y), Vector2(SLOT_X_LEFT + SLOT_STEP,          PATIO_ROW_Y),
+	Vector2(SLOT_X_LEFT + 2.0 * SLOT_STEP,  PATIO_ROW_Y), Vector2(SLOT_X_RIGHT,                     PATIO_ROW_Y),
+	Vector2(1600.0 - SLOT_X_RIGHT,          PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT - 2.0 * SLOT_STEP, PATIO_ROW_Y),
+	Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,           PATIO_ROW_Y),
 ]
 
 # ---------------------------------------------------------------------------
@@ -91,6 +109,7 @@ func _ready() -> void:
 	_build_tile_grid()
 	_build_wall_collision()
 	_create_pads()
+	_create_barricade()
 
 func _on_solid_wall(pos: Vector2) -> bool:
 	var wall_y0 := float(WALL_ROW_START * TILE_SIZE)
@@ -177,6 +196,22 @@ func _create_pads() -> void:
 		add_child(pad)
 		pad.pad_clicked.connect(func(p): pad_clicked.emit(p))
 		_pads.append(pad)
+	for pos in _PAD_POS:
+		var pad := TowerSlot.new()
+		pad.cell     = world_to_cell(pos)
+		pad.position = pos
+		add_child(pad)
+		pad.pad_clicked.connect(func(p): pad_clicked.emit(p))
+		_pads.append(pad)
+
+## Barricada na estrada do meio do pátio (caminho C do Night King, x = 800), na altura da
+## fileira de baixo de slots — as torres do meio atiram nele enquanto ele quebra.
+const BARRICADE_POS := Vector2(800.0, 770.0)
+
+func _create_barricade() -> void:
+	var b := preload("res://barricade.gd").new()
+	b.position = BARRICADE_POS
+	add_child(b)
 
 func get_pads() -> Array:
 	return _pads
