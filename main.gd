@@ -7,30 +7,31 @@ extends Node2D
 
 const _ArcherTower = preload("res://archer_tower.gd")
 const _DragonglassTower = preload("res://dragonglass_tower.gd")
+const _WildfireTower = preload("res://wildfire_tower.gd")
 const _WaveManager = preload("res://wave_manager.gd")
 const _JonSnow     = preload("res://jon_snow.gd")
 const _Hud         = preload("res://hud.gd")
 const Styles       = preload("res://styles.gd")
 
-const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTower }
+const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTower, "wildfire": _WildfireTower }
 const JON_SNOW_SPAWN_CELL := Vector2i(20, 14)
 ## Câmera afastada: o fundo ilustrado (400×224 ×4 = 1600×896) preenche exatamente a
 ## tela de 1280×720 (zoom 720/896 ≈ 0.80); o grid jogável ocupa os primeiros 880 px.
 const CAMERA_ZOOM := 720.0 / 896.0
-const RESPAWN_DELAY := 10.0   ## Jon Snow volta 10 s depois de morrer
-const SPAWN_INTERVAL := 4.0   ## uma horda a cada 4 s (3 → 4 → 3,5 → 4; equilíbrio 01/12/2026)
+const RESPAWN_DELAY := 30.0   ## s até poder ressuscitar o Jon (usuário: 30 s)
 
 @onready var _map:        Node2D  = $Map
 @onready var _tower_menu: Control = $TowerMenu
 
 var _wave_manager   = null
 var _jon_snow       = null
+var _hud = null
+var _fire_sword     := false   ## espada de fogo ativa agora (vale também para o Jon ressuscitado)
 var _respawning:    bool  = false
 var _respawn_timer: float = 0.0
 var _respawn_btn:   Button = null
 var _respawn_label: Label  = null
 var _respawn_canvas: CanvasLayer = null
-var _spawn_cooldown: float  = SPAWN_INTERVAL   ## 3 s antes da 1ª horda para construir
 
 # ---------------------------------------------------------------------------
 
@@ -45,7 +46,22 @@ func _ready() -> void:
 	_tower_menu.tower_chosen.connect(_on_tower_chosen)
 
 	GameState.state_changed.connect(_on_state_changed)
-	add_child(_Hud.new())
+	var hud = _Hud.new()
+	add_child(hud)
+	hud.set_total_waves(_wave_manager.total_waves())
+	hud.set_tower_source(_map.tower_count, _tower_menu.MAX_TOWERS)
+	_wave_manager.wave_changed.connect(hud.set_wave)
+	## espada de fogo: carrega com as mortes, ativa por um tempo ao clicar
+	_hud = hud   ## a espada de fogo só carrega com golpes do Jon (ligado em _spawn_jon_snow)
+	hud.sword_power.activated.connect(func():
+		_fire_sword = true
+		if is_instance_valid(_jon_snow):
+			_jon_snow.enable_fire_sword())
+	hud.sword_power.expired.connect(func():
+		_fire_sword = false
+		if is_instance_valid(_jon_snow):
+			_jon_snow.disable_fire_sword())
+	_wave_manager.victory.connect(_show_victory)
 	_build_respawn_ui()
 	_spawn_jon_snow()
 
@@ -59,6 +75,10 @@ func _spawn_jon_snow() -> void:
 	## o centro da célula 20 ficava 20 px à direita.
 	_jon_snow.global_position = Vector2(_JonSnow.HOLE_X_MID, _map.cell_to_world(JON_SNOW_SPAWN_CELL).y)
 	_map.add_child(_jon_snow)
+	if _hud:
+		_jon_snow.hit_landed.connect(_hud.sword_power.on_jon_hit)
+	if _fire_sword:
+		_jon_snow.enable_fire_sword()
 	_respawning = false
 	_respawn_canvas.visible = false
 
@@ -88,18 +108,7 @@ func _build_respawn_ui() -> void:
 	_respawn_label.custom_minimum_size = Vector2(200, 24)
 	_respawn_canvas.add_child(_respawn_label)
 
-## Envia uma horda (spawn_pair) a cada SPAWN_INTERVAL s, como se o jogador clicasse sem
-## parar no antigo botão “Enviar Inimigos”. Para no game over.
-func _tick_spawn(delta: float) -> void:
-	if GameState.state == GameState.State.GAME_OVER:
-		return
-	_spawn_cooldown -= delta
-	if _spawn_cooldown <= 0.0:
-		_spawn_cooldown += SPAWN_INTERVAL
-		_wave_manager.spawn_pair()
-
 func _process(delta: float) -> void:
-	_tick_spawn(delta)
 	if not _respawning:
 		if not is_instance_valid(_jon_snow) and not _respawn_canvas.visible:
 			_respawning = true
@@ -130,6 +139,8 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 			GameState.add_gold(_tower_menu.sell_value(t.tower_type))
 			t.queue_free()
 		return
+	if _map.tower_count() >= _tower_menu.MAX_TOWERS:
+		return
 	var script = TOWER_SCRIPTS.get(tower_type)
 	if script and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
 		pad.place_tower(script.new())
@@ -139,23 +150,30 @@ func _on_state_changed(new_state: GameState.State) -> void:
 		_show_game_over()
 
 func _show_game_over() -> void:
+	_show_end("A MURALHA CAIU", Styles.BLOOD.lightened(0.3))
+
+## O Night King morreu na onda final.
+func _show_victory() -> void:
+	_show_end("VITÓRIA", Styles.ICE)
+
+func _show_end(text: String, color: Color) -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 10
 	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(canvas)
 
 	var dim := ColorRect.new()
-	dim.color = Color.BLACK
+	dim.color = Color(0, 0, 0, 0.85)
 	dim.size  = Vector2(1280, 720)
 	canvas.add_child(dim)
 
 	var title := Label.new()
-	title.text = "A MURALHA CAIU"
+	title.text = text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size     = Vector2(1280, 80)
 	title.position = Vector2(0, 250)
 	title.add_theme_font_size_override("font_size", 56)
-	title.add_theme_color_override("font_color", Styles.BLOOD.lightened(0.3))
+	title.add_theme_color_override("font_color", color)
 	canvas.add_child(title)
 
 	var btn := Button.new()
@@ -174,3 +192,14 @@ func _restart() -> void:
 	get_tree().paused = false
 	GameState.reset()
 	get_tree().reload_current_scene()
+
+
+## ATALHOS DE TESTE (só no editor/debug): F1–F4 pulam para a onda 1–4 e dão 500 de ouro.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var keys := {KEY_F1: 1, KEY_F2: 2, KEY_F3: 3, KEY_F4: 4}
+	if keys.has(event.keycode):
+		GameState.add_gold(500)
+		_wave_manager.debug_jump(keys[event.keycode])
+		get_viewport().set_input_as_handled()

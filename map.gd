@@ -14,10 +14,17 @@ const FOREST_ROW_START := 0
 const FOREST_ROW_END   := 10   ## Floresta Assombrada (spawn inimigos)
 const WALL_ROW_START   := 10
 const WALL_ROW_END     := 13   ## Muralha de Gelo
+## a arte da muralha (e da guarita) desce até ~y 560, um pouco abaixo da linha 13:
+## a colisão e o bloqueio de clique vão até aqui (o Jon atravessava a parte de baixo)
+const WALL_SOLID_BOTTOM := 560.0
+const GATEHOUSE_BOTTOM := 576.0   ## base da peça da guarita (map_fg.json: x 720–880, base 576)
 const CASTLE_ROW_START := 13
 const CASTLE_ROW_END   := 22   ## Castle Black (torres/herói)
 
 const GATE_COL   := 18          ## Coluna inicial do buraco na muralha (cols 14-17, centro em x=640)
+## Vão de verdade do portão (o arco escuro na arte); o resto das 4 colunas é a guarita de pedra.
+const GATE_OPEN_X0 := 782.0   ## vão escuro 764–838, menos meia largura do desenho do Jon (~18 px)
+const GATE_OPEN_X1 := 820.0
 const GATE_WIDTH := 4           ## Largura do buraco em tiles
 
 # ---------------------------------------------------------------------------
@@ -76,15 +83,15 @@ const SLOT_X_RIGHT := 764.0 - PATIO_INSET          ## 716
 const SLOT_STEP    := (SLOT_X_RIGHT - SLOT_X_LEFT) / 3.0
 const WALL_ROW_Y   := 598.0
 const PATIO_ROW_Y  := 692.0 + PATIO_INSET          ## 740
+## 8 slots em lugares estratégicos (pedido do usuário, 01/12/2026: "4 em cima e 4 embaixo").
+## Muralha: 2 perto do portão (todos passam por ali) + 2 mais para fora (alcançam as estradas
+## da floresta). Pátio: 2 colados na estrada do meio (barricada e Night King) + 2 nas pontas
+## (saída do pátio, última defesa). Limite de torres: tower_menu.MAX_TOWERS.
 const _PAD_POS: Array[Vector2] = [
-	Vector2(SLOT_X_LEFT,                    WALL_ROW_Y), Vector2(SLOT_X_LEFT + SLOT_STEP,          WALL_ROW_Y),
-	Vector2(SLOT_X_LEFT + 2.0 * SLOT_STEP,  WALL_ROW_Y), Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
-	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT - 2.0 * SLOT_STEP, WALL_ROW_Y),
-	Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, WALL_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,           WALL_ROW_Y),
-	Vector2(SLOT_X_LEFT,                    PATIO_ROW_Y), Vector2(SLOT_X_LEFT + SLOT_STEP,          PATIO_ROW_Y),
-	Vector2(SLOT_X_LEFT + 2.0 * SLOT_STEP,  PATIO_ROW_Y), Vector2(SLOT_X_RIGHT,                     PATIO_ROW_Y),
-	Vector2(1600.0 - SLOT_X_RIGHT,          PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT - 2.0 * SLOT_STEP, PATIO_ROW_Y),
-	Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,           PATIO_ROW_Y),
+	Vector2(SLOT_X_LEFT + SLOT_STEP,        WALL_ROW_Y),  Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
+	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y),  Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, WALL_ROW_Y),
+	Vector2(SLOT_X_LEFT,                    PATIO_ROW_Y), Vector2(SLOT_X_RIGHT,                     PATIO_ROW_Y),
+	Vector2(1600.0 - SLOT_X_RIGHT,          PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,             PATIO_ROW_Y),
 ]
 
 # ---------------------------------------------------------------------------
@@ -113,9 +120,9 @@ func _ready() -> void:
 
 func _on_solid_wall(pos: Vector2) -> bool:
 	var wall_y0 := float(WALL_ROW_START * TILE_SIZE)
-	var wall_y1 := float(WALL_ROW_END   * TILE_SIZE)
-	var hole_x0 := float(GATE_COL               * TILE_SIZE)
-	var hole_x1 := float((GATE_COL + GATE_WIDTH) * TILE_SIZE)
+	var wall_y1 := WALL_SOLID_BOTTOM
+	var hole_x0 := GATE_OPEN_X0
+	var hole_x1 := GATE_OPEN_X1
 	return pos.y >= wall_y0 and pos.y <= wall_y1 \
 	   and not (pos.x >= hole_x0 and pos.x <= hole_x1)
 
@@ -212,6 +219,10 @@ func _create_barricade() -> void:
 	var b := preload("res://barricade.gd").new()
 	b.position = BARRICADE_POS
 	add_child(b)
+
+## Torres construídas agora (o limite é main.MAX_TOWERS).
+func tower_count() -> int:
+	return _pads.filter(func(p): return not p.is_free()).size()
 
 func get_pads() -> Array:
 	return _pads
@@ -406,6 +417,28 @@ func _build_wall_collision() -> void:
 	var right_col := GATE_COL + GATE_WIDTH
 	_add_static_block(0,         WALL_ROW_START, GATE_COL,           WALL_ROW_END - WALL_ROW_START)
 	_add_static_block(right_col, WALL_ROW_START, COLS - right_col,   WALL_ROW_END - WALL_ROW_START)
+	## laterais da guarita (pedra dos dois lados do arco): o Jon só passa pelo vão escuro
+	var y0 := float(WALL_ROW_START * TILE_SIZE)
+	var hh := WALL_SOLID_BOTTOM - y0
+	## a guarita (peça da frente do mapa) desce até y 576 e fica por cima de quem está acima
+	## dessa linha: as laterais dela bloqueiam até lá, senão o Jon "entra" na pedra
+	var gh := GATEHOUSE_BOTTOM - y0
+	## +16 px para fora: o desenho do Jon é mais largo que o círculo de colisão
+	_add_static_rect(Rect2(GATE_COL * TILE_SIZE - 16.0, y0, GATE_OPEN_X0 - GATE_COL * TILE_SIZE + 16.0, gh))
+	_add_static_rect(Rect2(GATE_OPEN_X1, y0, right_col * TILE_SIZE - GATE_OPEN_X1 + 16.0, gh))
+
+func _add_static_rect(r: Rect2) -> void:
+	var body  := StaticBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask  = 0
+	var shape := CollisionShape2D.new()
+	var rect  := RectangleShape2D.new()
+	rect.size      = r.size
+	shape.position = r.size / 2.0
+	shape.shape    = rect
+	body.position  = r.position
+	body.add_child(shape)
+	add_child(body)
 
 func _add_static_block(col: int, row: int, w: int, h: int) -> void:
 	var body  := StaticBody2D.new()
@@ -413,7 +446,7 @@ func _add_static_block(col: int, row: int, w: int, h: int) -> void:
 	body.collision_mask  = 0
 	var shape := CollisionShape2D.new()
 	var rect  := RectangleShape2D.new()
-	rect.size      = Vector2(w * TILE_SIZE, h * TILE_SIZE)
+	rect.size      = Vector2(w * TILE_SIZE, WALL_SOLID_BOTTOM - row * TILE_SIZE if row == WALL_ROW_START else h * TILE_SIZE)
 	shape.position = rect.size / 2.0
 	shape.shape    = rect
 	body.position  = Vector2(col * TILE_SIZE, row * TILE_SIZE)

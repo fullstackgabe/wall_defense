@@ -25,6 +25,9 @@ var _hit_fired: bool = false  ## garante uma emissão por ciclo
 
 ## O nó dono fica no PÉ do personagem (é o pé que segue o meio da estrada e que
 ## o y-sort do mapa usa); o sprite é desenhado para cima a partir dele.
+var walk_interval: float = WALK_FRAME_INTERVAL   ## por personagem (o gigante anda devagar)
+var attack_interval: float = ATTACK_FRAME_INTERVAL   ## por personagem (o lobo morde mais rápido)
+var hit_frame: int = HIT_FRAME
 var feet_offset: float = 0.0   ## do centro do sprite até o pé, em px do mundo
 var head_y: float      = -60.0 ## topo da arte relativo ao pé (negativo)
 
@@ -60,7 +63,7 @@ func stop() -> void:
 func tick(delta: float) -> void:
 	if not _playing:
 		return
-	var interval := ATTACK_FRAME_INTERVAL if _attacking else WALK_FRAME_INTERVAL
+	var interval := attack_interval if _attacking else walk_interval
 	_frame_t += delta
 	if _frame_t < interval:
 		return
@@ -72,7 +75,7 @@ func tick(delta: float) -> void:
 	_frame = (_frame + 1) % count
 	if _frame == 0:
 		_hit_fired = false
-	if _attacking and _frame == HIT_FRAME % count and not _hit_fired:
+	if _attacking and _frame == hit_frame % count and not _hit_fired:
 		_hit_fired = true
 		attack_hit.emit()
 	_update_frame()

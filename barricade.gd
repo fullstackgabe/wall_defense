@@ -12,6 +12,7 @@ const WIDTH_PX     := 100.0    ## largura no mundo: fecha a estrada (56 px) e va
 const BLOCK_RANGE  := 34.0     ## o inimigo para a essa distância e começa a bater
 
 var hp: float = MAX_HP
+var _snow: Sprite2D
 var texture: Texture2D = null   ## opcional: outra arte (definir antes do add_child)
 var _shadow_w := 0.0   ## largura da sombra no chão (= largura do desenho)
 var _sprite: Sprite2D
@@ -34,6 +35,15 @@ func _ready() -> void:
 		-(used.end.y - tex.y / 2.0) * k)
 	_shadow_w = float(used.size.x) * k
 	add_child(_sprite)
+	## monte de neve no pé, desenhado na resolução do fundo do mapa (1 px = 4 px do mundo)
+	## para ficar igual à neve do chão (pedido do usuário)
+	var snow := Sprite2D.new()
+	snow.texture = load("res://props/barricade_snow.png")
+	snow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	snow.scale = Vector2.ONE * 2.0
+	snow.position = Vector2(0, -float(snow.texture.get_height()) * 2.0 / 2.0 + 4.0)   ## faixinha bem fina no pé das estacas
+	add_child(snow)
+	_snow = snow
 	_build_collision()
 	_bar = _HpBar.new(func(): return hp / MAX_HP, -float(used.size.y) * k - 8.0)
 	add_child(_bar)
@@ -42,6 +52,7 @@ func _ready() -> void:
 ## Sombra no chão, atrás e um pouco para a direita: faz a barricada parecer em pé
 ## (sem ela, a arte de frente parece pintada na estrada).
 func _draw() -> void:
+	return   ## sem sombra (usuário: "essa sombra tá ridícula")
 	if not is_up() or _shadow_w <= 0.0:
 		return
 	var c := Color(0.0, 0.02, 0.08, 0.35)
@@ -84,4 +95,6 @@ func _set_broken(broken: bool) -> void:
 	if _body_shape:
 		_body_shape.set_deferred("disabled", broken)   ## quebrada: todo mundo passa
 	_sprite.visible = not broken
+	if _snow:
+		_snow.visible = not broken   ## quebrada: some a neve do pé também (chão limpo)
 	_bar.visible    = not broken

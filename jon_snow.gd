@@ -9,26 +9,29 @@ const _HpBar          = preload("res://hp_bar.gd")
 
 ## Limites da muralha (devem bater com map.gd — WALL_ROW 10–13, GATE_COL=18, GATE_WIDTH=4)
 const WALL_Y_TOP   := 10 * 40        ## 400
-const WALL_Y_BOT   := 13 * 40        ## 520
-const HOLE_X_LEFT  := 18 * 40        ## 720
-const HOLE_X_RIGHT := 22 * 40        ## 880
+const WALL_Y_BOT   := 560.0          ## base da arte da muralha (Map.WALL_SOLID_BOTTOM)
+const HOLE_X_LEFT  := 782.0          ## Map.GATE_OPEN_X0 (o corpo do Jon inteiro cabe no arco)
+const HOLE_X_RIGHT := 820.0          ## Map.GATE_OPEN_X1
 const HOLE_X_MID   := (HOLE_X_LEFT + HOLE_X_RIGHT) / 2.0  ## 800
 
 const MOVE_SPEED    := 80.0
 const MELEE_RANGE   := 64.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
 const BODY_RADIUS   := 12.0
 const CHASE_RANGE   := 100.0     ## só vai atrás de inimigo a até 100 px (era 160; pedido do usuário)
-const ATTACK_DAMAGE := 16.0   ## 11 → 18 → 14 → 16 (equilíbrio 01/12/2026: meio-termo)
-const MAX_HP        := 280.0  ## 200 → 300 → 250 → 280
-const REGEN_DELAY   := 4.0       ## s sem levar nem dar golpe para começar a recuperar vida
-const REGEN_RATE    := 0.04      ## fração da vida máxima recuperada por segundo fora de combate
+const ATTACK_DAMAGE := 15.0   ## 11 → 18 → 14 → 16 → 15 (equilíbrio 01/12/2026)
+const FIRE_SWORD_MULT  := 1.5   ## espada de fogo: dano × 1,5 em todos…
+const FIRE_SWORD_GIANT := 4.0   ## …e × 4 no caveirão (que é quase imune às torres)
+const _SoftFire = preload("res://soft_fire.gd")
+const MAX_HP        := 260.0  ## 200 → 300 → 250 → 280 → 260
+const REGEN_DELAY   := 4.0       ## s sem LEVAR dano para começar a recuperar vida (andando, parado ou batendo)
+const REGEN_RATE    := 0.03      ## fração da vida máxima por segundo fora de combate (era 0,04)
 const SEL_COLOR     := Color(0.3, 0.8, 1.0, 0.55)
 const WAYPOINT_DIST := 6.0
 
 var hp: float              = MAX_HP
 var _selected: bool        = false
 var _locked_target: Node2D = null
-var _since_combat := 0.0          ## s desde o último golpe dado ou recebido
+var _since_combat := 0.0          ## s desde o último dano recebido
 var _anim
 var _dir: String  = "south"
 var _path: Array  = []
@@ -253,10 +256,35 @@ func _find_nearest_enemy() -> Node2D:
 func _on_attack_hit() -> void:
 	if is_instance_valid(_locked_target) and \
 	   global_position.distance_to(_locked_target.global_position) <= MELEE_RANGE:
-		_locked_target.take_damage(ATTACK_DAMAGE)
-		_since_combat = 0.0
+		var dmg := ATTACK_DAMAGE
+		if fire_sword:
+			dmg *= FIRE_SWORD_GIANT if _locked_target is Giant else FIRE_SWORD_MULT
+		var was_giant := _locked_target is Giant
+		_locked_target.take_damage(dmg, true)
+		## carrega a espada de fogo: cada golpe do Jon soma 1; matar um caveirão enche tudo
+		var killed: bool = not is_instance_valid(_locked_target) or _locked_target.hp <= 0.0
+		hit_landed.emit(30 if (was_giant and killed) else 1)
 
-func take_damage(amount: float) -> void:
+signal hit_landed(charge: int)   ## golpe do Jon acertou (carrega o poder da espada)
+var fire_sword := false
+var _sword_fire: Node2D   ## sword_fire.gd: segue os pixels da lâmina quadro a quadro
+
+## Upgrade comprado no HUD: a espada pega fogo (chamas laranja na mão da espada).
+func enable_fire_sword() -> void:
+	if fire_sword:
+		return
+	fire_sword = true
+	_sword_fire = preload("res://sword_fire.gd").new()
+	_sword_fire.sprite = _anim._sprite
+	add_child(_sword_fire)
+
+func disable_fire_sword() -> void:
+	fire_sword = false
+	if is_instance_valid(_sword_fire):
+		_sword_fire.queue_free()
+	_sword_fire = null
+
+func take_damage(amount: float, _from_hero := false) -> void:
 	hp -= amount
 	_since_combat = 0.0
 	queue_redraw()
@@ -274,19 +302,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var click := get_global_mouse_position()
+	## Clique em qualquer lugar do mapa: o Jon vai até lá (não precisa selecionar antes).
+	## Exceções: menu de torre aberto, clique num slot/torre (abre o menu) e muralha sólida.
+	if _click_is_for_ui(click):
+		return
+	_set_destination(click)
+	get_viewport().set_input_as_handled()
 
-	if not _selected:
-		## O nó fica no pé: aceita clique do pé até a cabeça.
-		var rel := click - global_position
-		if absf(rel.x) <= 24.0 and rel.y <= 12.0 and rel.y >= _anim.head_y - 4.0:
-			_selected = true
-			queue_redraw()
-			get_viewport().set_input_as_handled()
-	else:
-		_set_destination(click)
-		_selected = false
-		queue_redraw()
-		get_viewport().set_input_as_handled()
+func _click_is_for_ui(click: Vector2) -> bool:
+	var main := get_parent().get_parent()
+	var menu = main.get_node_or_null("TowerMenu") if main else null
+	if menu and menu.visible:
+		return true
+	var map := get_parent()
+	if map.has_method("get_pads"):
+		for pad in map.get_pads():
+			if absf(click.x - pad.global_position.x) <= 20.0 and absf(click.y - pad.global_position.y) <= 20.0:
+				return true
+			if pad.tower != null and pad.tower.has_method("hit_test") and pad.tower.hit_test(click):
+				return true
+	if map.has_method("_on_solid_wall") and map._on_solid_wall(click):
+		return true
+	return false
 
 # ---------------------------------------------------------------------------
 # Draw: selection ring (a barra de vida é o HpBar)

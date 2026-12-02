@@ -1,6 +1,6 @@
 extends Node
 
-const STARTING_GOLD  := 100   ## 50 → 100 → 75 → 100 (2 torres de flecha)
+const STARTING_GOLD := 200   ## 2 torres de flecha logo de cara (usuário decidiu manter 200)
 const STARTING_LIVES := 3
 
 var gold:  int = STARTING_GOLD

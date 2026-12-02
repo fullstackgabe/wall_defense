@@ -14,6 +14,74 @@ var char_folder: String = "night_king"
 var sprite_px: float     = 80.0   ## tamanho do canvas do sprite no mundo (o personagem ocupa ~70%)
 var is_immune: bool     = false   ## immune to normal projectiles (Night King)
 var melee_damage: float = 25.0     ## dano por golpe no herói (definido no _setup de cada inimigo)
+var attack_frame_time: float = 0.28  ## tempo de cada quadro do ataque (1 golpe por ciclo)
+var attack_hit_frame: int = 2        ## quadro do impacto
+var walk_frame_time: float = 0.12    ## tempo de cada quadro do andar
+var fire_weakness: float = 1.0       ## multiplicador do dano de fogovivo (lobo: fraqueza)
+var velocity: Vector2 = Vector2.ZERO ## velocidade atual (a torre de fogovivo mira à frente)
+
+## Efeitos da torre de fogovivo: lentidão (enquanto na fumaça/ácido) e queimadura (dano por segundo).
+var _slow_mult := 1.0
+var _slow_t := 0.0
+var _burn_dps := 0.0
+var _burn_t := 0.0
+
+func apply_slow(mult: float, seconds: float) -> void:
+	_slow_mult = minf(_slow_mult if _slow_t > 0.0 else 1.0, mult)
+	_slow_t = maxf(_slow_t, seconds)
+
+func apply_burn(dps: float, seconds: float) -> void:
+	_burn_dps = maxf(_burn_dps if _burn_t > 0.0 else 0.0, dps)
+	_burn_t = maxf(_burn_t, seconds)
+
+## Choque (raio do vidro de dragão): continua tirando vida por um tempo depois do raio,
+## com raiozinhos roxos girando em volta.
+var _shock_dps := 0.0
+var _shock_t := 0.0
+var _shock_fx: Node2D = null
+
+func apply_shock(dps: float, seconds: float) -> void:
+	_shock_dps = maxf(_shock_dps if _shock_t > 0.0 else 0.0, dps)
+	_shock_t = maxf(_shock_t, seconds)
+
+func _tick_shock(delta: float) -> void:
+	if _shock_t > 0.0:
+		_shock_t -= delta
+		take_damage(_shock_dps * delta, false, crystal_resist)
+		if _shock_fx == null:
+			_shock_fx = preload("res://shock_fx.gd").new()
+			var hh: float = -(_anim.head_y if _anim else -40.0)
+			_shock_fx.height = hh
+			_shock_fx.radius = clampf(hh * 0.45, 14.0, 40.0)
+			add_child(_shock_fx)
+	elif _shock_fx != null:
+		_shock_fx.queue_free()
+		_shock_fx = null
+
+func _tick_status(delta: float) -> void:
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow_mult = 1.0
+	_tick_shock(delta)
+	if hp <= 0.0:
+		return
+	if _burn_t > 0.0:
+		_burn_t -= delta
+		take_damage(_burn_dps * delta)
+	## queimando: chaminhas verdes saindo do corpo (sem piscar o personagem nem a vida)
+	if _burn_t > 0.0 and _burn_fx == null:
+		_burn_fx = preload("res://green_flame.gd").new()
+		_burn_fx.position = Vector2(0, (_anim.head_y if _anim else -40.0) * 0.35)
+		_burn_fx.scale = Vector2.ONE * 0.9
+		_burn_fx.z_index = 1
+		_burn_fx.modulate.a = 0.9
+		add_child(_burn_fx)
+	elif _burn_t <= 0.0 and _burn_fx != null:
+		_burn_fx.put_out()   ## a queimadura acabou: a chama apaga
+		_burn_fx = null
+
+var _burn_fx: Sprite2D = null
 
 const MELEE_RANGE  := 64.0   ## era 52; personagens ficaram 1,4× maiores (01/12/2026)
 const MELEE_RATE   := 1.0
@@ -53,6 +121,9 @@ func _ready() -> void:
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
 	_anim.setup(char_folder, sprite_px)
+	_anim.attack_interval = attack_frame_time
+	_anim.walk_interval = walk_frame_time
+	_anim.hit_frame = attack_hit_frame
 	_anim.attack_hit.connect(_on_attack_hit)
 	add_child(_HpBar.new(func(): return hp / max_hp, _anim.head_y - 8.0))
 
@@ -75,6 +146,9 @@ func get_remaining() -> float:
 # ---------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_tick_status(delta)
+	if not is_inside_tree() or hp <= 0.0:
+		return
 	if is_instance_valid(_engaged_hero):
 		if global_position.distance_to(_engaged_hero.global_position) > MELEE_RANGE * 1.5 \
 				or (_engaged_hero.has_method("is_up") and not _engaged_hero.is_up()):
@@ -84,7 +158,8 @@ func _process(delta: float) -> void:
 				(_engaged_hero.global_position - global_position).normalized())
 			_anim.set_dir(dir_to_hero)
 			_anim.play(true)
-			_anim.tick(delta)
+			_anim.tick(delta * _slow_mult)
+			velocity = Vector2.ZERO
 			return
 
 	_engaged_hero = null
@@ -102,7 +177,8 @@ func _process(delta: float) -> void:
 
 	if _follower.is_finished():
 		return
-	var move: Vector2 = _follower.advance(delta, self)
+	var move: Vector2 = _follower.advance(delta * _slow_mult, self)
+	velocity = move / maxf(delta, 0.0001)
 	if move.length() > 0.5:
 		_anim.set_dir(_vec_to_dir(move.normalized()))
 	_anim.play()
@@ -130,11 +206,28 @@ func _find_blocking_barricade() -> Node2D:
 			return b
 	return null
 
+var barricade_mult := 1.0   ## dano extra na barricada (o Night King quebra mais rápido)
+
 func _on_attack_hit() -> void:
 	if is_instance_valid(_engaged_hero):
-		_engaged_hero.take_damage(melee_damage)
+		var dmg := melee_damage
+		if _engaged_hero.is_in_group("barricades"):
+			dmg *= barricade_mult
+		_engaged_hero.take_damage(dmg)
 
-func take_damage(amount: float) -> void:
+## tower_resist: multiplica o dano de torres/projéteis/queimadura (o caveirão é quase imune);
+## o golpe do Jon (from_hero) ignora.
+var tower_resist := 1.0
+var crystal_resist := 1.0
+var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (caveirão sente mais que das outras torres)
+
+func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
+	if hp <= 0.0:
+		return   ## já morreu (evita ouro em dobro com queimadura + explosão no mesmo quadro)
+	if from_hero:
+		amount *= hero_resist
+	else:
+		amount *= tower_resist if resist < 0.0 else resist
 	hp -= amount
 	queue_redraw()
 	if hp <= 0.0:
@@ -147,7 +240,15 @@ func _on_reached_end() -> void:
 	escaped.emit(self, lives_damage)
 	queue_free()
 
+## Os inimigos só têm animações nas 4 direções cardeais: escolhe pelo eixo dominante do
+## movimento. Antes, uma diagonal (ex.: descendo a estrada meio inclinada) virava
+## "south-east" e o animador caía na animação de lado — o esqueleto descia "andando de lado".
 static func _vec_to_dir(v: Vector2) -> String:
+	if absf(v.x) >= absf(v.y):
+		return "east" if v.x >= 0.0 else "west"
+	return "south" if v.y >= 0.0 else "north"
+
+static func _vec_to_dir8(v: Vector2) -> String:
 	var deg := fmod(rad_to_deg(v.angle()) + 360.0, 360.0)
 	if   deg < 22.5  or deg >= 337.5: return "east"
 	elif deg < 67.5:                   return "south-east"

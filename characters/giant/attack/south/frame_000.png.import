@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bk0taht48ro6q"
-path="res://.godot/imported/dragonglass_shard.png-4960c92d28f32f91752ed7b68a6633c2.ctex"
+uid="uid://dawy3kwftk5vv"
+path="res://.godot/imported/frame_000.png-fa7675ee10f8142113b9d147a82d65f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://projectiles/dragonglass_shard.png"
-dest_files=["res://.godot/imported/dragonglass_shard.png-4960c92d28f32f91752ed7b68a6633c2.ctex"]
+source_file="res://characters/giant/attack/south/frame_000.png"
+dest_files=["res://.godot/imported/frame_000.png-fa7675ee10f8142113b9d147a82d65f7.ctex"]
 
 [params]
 

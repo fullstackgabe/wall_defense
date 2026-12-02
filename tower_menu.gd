@@ -15,15 +15,21 @@ signal cancelled
 
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
 const TOWER_DEFS := [
-	{"type": "archer",      "label": "Torre de Flecha", "cost": 50,  "locked": false,
-	 "desc": "Rápida",
+	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
+	 "desc": "Rápida · fraca no Night King",
 	 "script": "res://archer_tower.gd"},
-	{"type": "dragonglass", "label": "Vidro de Dragão", "cost": 100, "locked": false,
+	{"type": "wildfire",    "label": "Fogovivo", "cost": 200, "locked": false,
+	 "desc": "Área · lentidão e queimadura",
+	 "script": "res://wildfire_tower.gd"},
+	{"type": "dragonglass", "label": "Vidro de Dragão", "cost": 300, "locked": false,
 	 "desc": "Forte · mata o Night King",
 	 "script": "res://dragonglass_tower.gd"},
 ]
 
-const SELL_REFUND := 0.6   ## fração do custo devolvida ao vender a torre
+## Limite de torres ao mesmo tempo (pedido do usuário: muitos slots, no máximo 4 torres).
+const MAX_TOWERS := 6   ## 4 → 6 (pedido do usuário)
+
+const SELL_REFUND := 0.5   ## vender devolve metade do preço (usuário)
 
 const RING_R   := 78.0     ## raio do anel (em px de tela)
 const BTN_D    := 64.0     ## diâmetro dos botões redondos
@@ -36,6 +42,7 @@ var _hover_range := 0.0         ## raio (mundo) do círculo de alcance mostrado 
 var _info: PanelContainer
 var _info_label: Label
 var _sell_btn: Button
+var _close_btn: Button   ## X embaixo do anel para fechar o menu de compra
 var _title: Label
 
 func _ready() -> void:
@@ -111,6 +118,32 @@ func _build_ui() -> void:
 	_sell_btn.add_theme_color_override("font_color", Styles.SNOW)
 	_sell_btn.pressed.connect(func(): _on_tower_btn("__remove__"))
 
+	## X para cancelar a compra (embaixo do anel, menor que os botões de torre)
+	_close_btn = Button.new()
+	var cd := 40.0
+	_close_btn.custom_minimum_size = Vector2(cd, cd)
+	_close_btn.size = Vector2(cd, cd)
+	_close_btn.position = Vector2(0, RING_R) - Vector2(cd, cd) / 2.0
+	_close_btn.text = "X"
+	_close_btn.add_theme_font_size_override("font_size", 16)
+	_close_btn.add_theme_color_override("font_color", Styles.SNOW)
+	var ri := int(cd / 2.0)
+	_close_btn.add_theme_stylebox_override("normal", Styles.bordered(Color(0.35, 0.05, 0.05), Styles.GOLD, ri, 2))
+	_close_btn.add_theme_stylebox_override("hover", Styles.bordered(Color(0.55, 0.08, 0.08), Styles.GOLD.lightened(0.3), ri, 2))
+	_close_btn.add_theme_stylebox_override("pressed", Styles.bordered(Color(0.65, 0.1, 0.1), Styles.SNOW, ri, 2))
+	_close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	## sem margem interna: o texto não estica o botão (fica um círculo, não um oval)
+	for st in ["normal", "hover", "pressed"]:
+		var sb: StyleBox = _close_btn.get_theme_stylebox(st)
+		sb.content_margin_left = 0
+		sb.content_margin_right = 0
+		sb.content_margin_top = 0
+		sb.content_margin_bottom = 0
+	_close_btn.pressed.connect(hide_menu)
+	add_child(_close_btn)
+	_close_btn.size = Vector2(cd, cd)
+	_close_btn.position = Vector2(0, RING_R) - Vector2(cd, cd) / 2.0
+
 	_info = PanelContainer.new()
 	_info.add_theme_stylebox_override("panel", Styles.bordered(Styles.NIGHT, Styles.GOLD, 6, 2))
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -160,6 +193,7 @@ func show_at_pad(pad) -> void:
 		b[0].visible = free
 		b[2].visible = free
 	_sell_btn.visible = not free
+	_close_btn.visible = free
 	_title.visible = not free
 	if free:
 		_refresh_buttons()
@@ -180,9 +214,17 @@ func _on_gold_changed(_value: int) -> void:
 	if visible:
 		_refresh_buttons()
 
+func _at_limit() -> bool:
+	return _current_pad != null and _current_pad.get_parent().has_method("tower_count") \
+		and _current_pad.get_parent().tower_count() >= MAX_TOWERS
+
 func _refresh_buttons() -> void:
+	var full := _at_limit()
+	_title.visible = full or (_current_pad != null and not _current_pad.is_free())
+	if full and _current_pad.is_free():
+		_title.text = "Máximo de %d torres" % MAX_TOWERS
 	for b in _buttons:
-		var can: bool = GameState.gold >= b[1].cost
+		var can: bool = GameState.gold >= b[1].cost and not full
 		b[0].disabled = not can
 		b[0].modulate = Color.WHITE if can else Color(0.75, 0.75, 0.8)
 		b[2].modulate = Color.WHITE if can else Color(0.7, 0.7, 0.7)
