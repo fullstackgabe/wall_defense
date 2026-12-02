@@ -18,6 +18,10 @@ const _SoftFire = preload("res://soft_fire.gd")
 const _DoomFire = preload("res://doom_fire.gd")
 const _GreenFlame = preload("res://green_flame.gd")
 
+var _ball: Sprite2D
+var _ball_frames: Array = []
+var _prev := Vector2.ZERO
+var _age := 0.0
 var damage: float = 12.0
 var boss_mult: float = 0.5
 var flight_time: float = 0.9
@@ -35,15 +39,16 @@ func setup(from: Vector2, to: Vector2, dmg: float, boss: float) -> void:
 func _ready() -> void:
 	z_index = 20
 	global_position = _from
-	## rastro de fogo de partículas suaves (fica para trás enquanto a bola voa)
-	var f = _SoftFire.new()
-	f.width = 4.0
-	f.height = 14.0
-	f.size = 0.75
-	f.amount = 34
-	f.local = false
-	f.show_behind_parent = true   ## o miolo (desenhado em _draw) fica por cima
-	add_child(f)
+	## bola de fogo desenhada pela IA (8 quadros, cauda para trás), gira na direção do voo
+	for i in 8:
+		_ball_frames.append(load("res://fx/wildfire_ball/frame_%03d.png" % i))
+	_ball = Sprite2D.new()
+	_ball.texture = _ball_frames[0]
+	_ball.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_ball.offset = Vector2(-14, 0)   ## o miolo (x 46 do PNG 64×32) fica no nó
+	_ball.scale = Vector2.ONE * 0.9
+	add_child(_ball)
+	_prev = _from
 
 static func _ramp(cols: Array) -> Gradient:
 	var g := Gradient.new()
@@ -58,16 +63,21 @@ func _process(delta: float) -> void:
 		return
 	var p := _from.lerp(_to, _t)
 	p.y -= sin(_t * PI) * ARC_HEIGHT
+	_age += delta
+	if _ball:
+		_ball.texture = _ball_frames[int(_age / 0.06) % _ball_frames.size()]
+		var v := p - _prev
+		if v.length() > 0.01:
+			_ball.rotation = v.angle()   ## cauda sempre para trás
+	_prev = p
 	global_position = p
 	queue_redraw()
 
 func _draw() -> void:
 	## bola de fogo: miolo claro + halo verde pulsando
-	var pulse := 1.0 + 0.15 * sin(_t * 40.0)
-	draw_circle(Vector2.ZERO, 12.0 * pulse, Color(0.3, 0.9, 0.15, 0.25))   ## brilho em volta
-	draw_circle(Vector2.ZERO, 7.0, Color(0.25, 0.75, 0.12, 1.0))
-	draw_circle(Vector2.ZERO, 5.5, Color(0.5, 1.0, 0.3, 1.0))
-	draw_circle(Vector2(-1.5, -1.5), 3.0, Color(0.88, 1.0, 0.75, 1.0))   ## miolo claro
+	## só um brilho suave em volta (a bola em si é o sprite da IA)
+	var pulse := 1.0 + 0.15 * sin(_age * 40.0)
+	draw_circle(Vector2.ZERO, 13.0 * pulse, Color(0.4, 1.0, 0.2, 0.18))
 
 func _explode() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):

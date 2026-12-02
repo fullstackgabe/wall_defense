@@ -66,7 +66,7 @@ func _build_turret(k: float, tex_size: Vector2) -> void:
 	_crystal.texture = _crystal_frames[0] if _crystal_frames.size() > 0 else load(CRYSTAL_PATH)
 	_crystal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_crystal.scale = Vector2.ONE * _crystal_k
-	_crystal_base = _mage.position + Vector2(0, -18.0 * mk - 15.0 * _crystal_k)   ## acima do capuz, entre as mãos levantadas
+	_crystal_base = _mage.position + Vector2(0, -18.0 * mk - 15.0 * _crystal_k - 8.0)   ## acima do capuz, sem encostar na cabeça
 	_crystal.position = _crystal_base
 	_crystal.z_index = 1
 	add_child(_crystal)
