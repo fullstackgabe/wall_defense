@@ -26,6 +26,8 @@ func _ready() -> void:
 	var shape := CollisionShape2D.new()
 	var rect  := RectangleShape2D.new()
 	rect.size = Vector2(TILE_SIZE - 4, TILE_SIZE - 4)
+	if DisplayServer.is_touchscreen_available():
+		rect.size *= 1.5   ## celular/tablet: alvo maior para o dedo (14/12/2026)
 	shape.shape = rect
 	add_child(shape)
 

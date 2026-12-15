@@ -173,6 +173,7 @@ func _shoot(target: Node2D) -> void:
 		proj.global_position = global_position + Vector2(0, 12.0 - TOWER_HEIGHT_PX + ARROW_TOP_DY)
 	var dmg := DAMAGE * (boss_mult if target is NightKing else 1.0)
 	proj.setup(target, dmg, proj_speed)
+	Sfx.play("arrow_shoot", -8.0)   ## som de torre de volta (usuário 14/12)
 
 # ---------------------------------------------------------------------------
 

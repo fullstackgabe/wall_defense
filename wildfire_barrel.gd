@@ -80,6 +80,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 13.0 * pulse, Color(0.4, 1.0, 0.2, 0.18))
 
 func _explode() -> void:
+	Sfx.play("fire_explode", -4.0, 0.1)   ## som de torre de volta (usuário 14/12)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if is_instance_valid(e) and e.global_position.distance_to(_to) <= RADIUS:
 			e.take_damage(damage * _mult(e))

@@ -42,6 +42,7 @@ func _ready() -> void:
 	add_child(_sprite)
 	_build_breath()
 	position = Vector2(-300.0, FLY_Y)
+	Sfx.play("dragon_roar", -2.0, 0.0)   ## rugido ao entrar (usuário 14/12)   ## Freesound CC0, escolha do usuário 15/12
 
 ## pads: os slots do mapa. Escolhe até TARGETS torres e as ordena pela ordem de passagem.
 func pick_targets(pads: Array) -> void:
@@ -70,6 +71,7 @@ func _process(delta: float) -> void:
 			_targets.pop_front()   ## a torre já foi vendida
 		elif _mouth_global().x >= p.global_position.x - BREATH_REACH:
 			_burning = [p, _targets.pop_front()[1], 0.0]
+			Sfx.play("dragon_breath", -4.0, 0.05)   ## sopro de gelo   ## Freesound CC0, escolha do usuário 15/12
 			## estaciona o efeito de impacto no alvo já agora (só liga 0,25 s depois):
 			## evita partículas "voando" do canto superior esquerdo até a torre
 			for fx in [_hit_frost, _hit_smoke]:
@@ -108,6 +110,7 @@ func _tick_burn(delta: float) -> void:
 		if pad.tower == tower:
 			pad.remove_tower()
 		tower.queue_free()
+		Sfx.play("ice_crack", -4.0, 0.05)   ## torre congelada quebrando   ## Freesound CC0, escolha do usuário 15/12
 		if _ice_fx and is_instance_valid(_ice_fx):
 			_ice_fx.shatter()   ## os cristais trincam e estouram
 			_ice_fx = null

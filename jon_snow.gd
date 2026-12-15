@@ -13,6 +13,16 @@ const WALL_Y_BOT   := 560.0          ## base da arte da muralha (Map.WALL_SOLID_
 const HOLE_X_LEFT  := 782.0          ## Map.GATE_OPEN_X0 (o corpo do Jon inteiro cabe no arco)
 const HOLE_X_RIGHT := 820.0          ## Map.GATE_OPEN_X1
 const HOLE_X_MID   := (HOLE_X_LEFT + HOLE_X_RIGHT) / 2.0  ## 800
+## Retângulos sólidos de verdade (iguais aos StaticBody2D do Map._build_wall_collision): a muralha
+## e as laterais da guarita, que descem até 576 e são 16 px mais largas. O caminho usava só a
+## muralha "antiga" (até 560) e o Jon esbarrava na quina da guarita e ficava andando na parede
+## (usuário 14/12). Manter em sincronia com o map.gd.
+const GATEHOUSE_BOTTOM := 576.0
+const SOLID_RECTS := [
+	Rect2(0, 400, 720, 160), Rect2(880, 400, 720, 160),
+	Rect2(704, 400, 78, 176), Rect2(820, 400, 76, 176),
+]
+const STUCK_TIME := 0.5
 
 const MOVE_SPEED    := 80.0
 const MELEE_RANGE   := 64.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
@@ -35,6 +45,10 @@ var _since_combat := 0.0          ## s desde o último dano recebido
 var _anim
 var _dir: String  = "south"
 var _path: Array  = []
+var _dest := Vector2.ZERO
+var _stuck_t := 0.0
+var _replanned := false
+var _last_pos := Vector2.ZERO
 
 # ---------------------------------------------------------------------------
 
@@ -90,6 +104,7 @@ func _physics_process(delta: float) -> void:
 				queue_redraw()
 				return
 		_move_toward(_path[0] if not _path.is_empty() else next, delta)
+		_check_stuck(delta)
 		_anim.play()
 		_anim.tick(delta)
 		queue_redraw()
@@ -127,7 +142,8 @@ func _move_toward(pos: Vector2, delta: float) -> void:
 	var to := pos - global_position
 	if to.length() > 0.1:
 		_dir = _vec_to_dir(to.normalized())
-		velocity = to.normalized() * MOVE_SPEED
+		## no último trecho não passa do ponto (senão, com passo grande, fica indo e voltando em volta dele)
+		velocity = to.normalized() * minf(MOVE_SPEED, to.length() / maxf(delta, 0.0001))
 	else:
 		velocity = Vector2.ZERO
 	_anim.set_dir(_dir)
@@ -142,7 +158,50 @@ func _set_destination(dest: Vector2) -> void:
 	var in_hole := dest.x >= HOLE_X_LEFT and dest.x <= HOLE_X_RIGHT
 	if in_wall and not in_hole:
 		return
+	dest = _free_point(dest)
+	_dest = dest
+	_replanned = false
+	_stuck_t = 0.0
+	_last_pos = global_position
 	_path = _compute_path(dest)
+
+## Empacou (quase não saiu do lugar por STUCK_TIME): recalcula o caminho uma vez;
+## se empacar de novo, desiste do destino em vez de ficar andando contra a parede.
+func _check_stuck(delta: float) -> void:
+	if global_position.distance_to(_last_pos) > MOVE_SPEED * delta * 0.25:
+		_stuck_t = 0.0
+	else:
+		_stuck_t += delta
+	_last_pos = global_position
+	if _stuck_t < STUCK_TIME:
+		return
+	_stuck_t = 0.0
+	if not _replanned:
+		_replanned = true
+		_path = _compute_path(_dest)
+	else:
+		_path.clear()
+		velocity = Vector2.ZERO
+		_anim.stop()
+
+## Dentro do vão do portão (entre as laterais da guarita).
+static func _in_hole(p: Vector2) -> bool:
+	return p.x > HOLE_X_LEFT - 2.0 and p.x < HOLE_X_RIGHT + 2.0 and p.y < GATEHOUSE_BOTTOM + BODY_RADIUS and p.y > WALL_Y_TOP - BODY_RADIUS
+
+## true se o ponto (com o raio do corpo) cai em pedra sólida.
+static func _in_solid(p: Vector2, pad: float = BODY_RADIUS) -> bool:
+	for r in SOLID_RECTS:
+		if r.grow(pad).has_point(p):
+			return true
+	return false
+
+## Destino dentro da pedra (ex.: logo abaixo da guarita) vira o ponto livre mais perto embaixo/em cima.
+static func _free_point(p: Vector2) -> Vector2:
+	for r in SOLID_RECTS:
+		var g: Rect2 = r.grow(BODY_RADIUS + 2.0)
+		if g.has_point(p):
+			p.y = g.end.y + 1.0 if p.y > r.get_center().y else g.position.y - 1.0
+	return p
 
 ## Caminho até o destino, contornando barricadas de pé (o Jon tem colisão com elas).
 func _compute_path(dest: Vector2) -> Array:
@@ -181,7 +240,7 @@ func _compute_path_raw(dest: Vector2) -> Array:
 	var map := get_parent()
 	if (from_forest or dest_forest) and map.has_method("forest_route"):
 		var gate_top := Vector2(HOLE_X_MID, WALL_Y_TOP - 4)
-		var gate_bot := Vector2(HOLE_X_MID, WALL_Y_BOT + 4)
+		var gate_bot := Vector2(HOLE_X_MID, GATEHOUSE_BOTTOM + BODY_RADIUS + 6.0)
 		if from_forest and dest_forest:
 			return map.forest_route(global_position, dest)
 		if from_forest:
@@ -202,9 +261,25 @@ func _compute_path_raw(dest: Vector2) -> Array:
 	var from_y := global_position.y
 	var dest_y := dest.y
 
-	## Castelo → buraco da muralha: entra pelo meio do buraco
-	if from_y > WALL_Y_BOT and dest_y <= WALL_Y_BOT:
-		return [Vector2(HOLE_X_MID, WALL_Y_BOT + 4), dest]
+	## Castelo → buraco da muralha: primeiro para embaixo do meio do portão (abaixo da guarita),
+	## depois sobe reto pelo vão. Do buraco para o castelo, o contrário.
+	var low_y := GATEHOUSE_BOTTOM + BODY_RADIUS + 6.0
+	var below := Vector2(HOLE_X_MID, low_y)
+	var from_hole := _in_hole(global_position)
+	var dest_hole := _in_hole(dest)
+	## primeiro sai de perto da pedra: do vão sobe/desce pelo meio; do pátio desce até abaixo da guarita
+	var out: Array = []
+	if from_hole:
+		out = [Vector2(HOLE_X_MID, from_y), below]
+	elif from_y < low_y:
+		out = [Vector2(global_position.x, low_y)]
+	if dest_hole:
+		out += [below, dest]
+	else:
+		if dest_y < low_y:
+			out.append(Vector2(dest.x, low_y))
+		out.append(dest)
+	return out
 
 	return [dest]
 
@@ -214,9 +289,7 @@ func _segment_clear(a: Vector2, b: Vector2) -> bool:
 	var steps := maxi(1, int(a.distance_to(b) / 8.0))
 	for i in range(steps + 1):
 		var p := a.lerp(b, float(i) / steps)
-		var in_wall := p.y > WALL_Y_TOP - BODY_RADIUS and p.y < WALL_Y_BOT + BODY_RADIUS
-		var in_hole := p.x > HOLE_X_LEFT + BODY_RADIUS and p.x < HOLE_X_RIGHT - BODY_RADIUS
-		if in_wall and not in_hole:
+		if _in_solid(p):
 			return false
 	return true
 
@@ -261,6 +334,8 @@ func _on_attack_hit() -> void:
 			dmg *= FIRE_SWORD_GIANT if _locked_target is Giant else FIRE_SWORD_MULT
 		var was_giant := _locked_target is Giant
 		_locked_target.take_damage(dmg, true)
+		## aço batendo; com o poder ativo, golpe com chama (usuário 14/12)
+		Sfx.play("sword_hit", -6.0, 0.08)   ## swoosh (Freesound 263595, CC0), com ou sem fogo
 		## carrega a espada de fogo: cada golpe do Jon soma 1; matar um caveirão enche tudo
 		var killed: bool = not is_instance_valid(_locked_target) or _locked_target.hp <= 0.0
 		hit_landed.emit(30 if (was_giant and killed) else 1)
@@ -274,21 +349,42 @@ func enable_fire_sword() -> void:
 	if fire_sword:
 		return
 	fire_sword = true
+	_start_fire_loop()   ## lareira crepitando enquanto a espada queima (usuário 14/12)
 	_sword_fire = preload("res://sword_fire.gd").new()
 	_sword_fire.sprite = _anim._sprite
 	add_child(_sword_fire)
 
 func disable_fire_sword() -> void:
 	fire_sword = false
+	if is_instance_valid(_fire_loop):
+		_fire_loop.queue_free()
+	_fire_loop = null
 	if is_instance_valid(_sword_fire):
 		_sword_fire.queue_free()
 	_sword_fire = null
+
+var _fire_loop: AudioStreamPlayer = null
+
+## Crepitar de lareira em loop (Freesound 414767, CC0) enquanto a espada está em chamas.
+func _start_fire_loop() -> void:
+	if is_instance_valid(_fire_loop):
+		return
+	var s: AudioStreamWAV = (load("res://sfx/sword_fire_loop.wav") as AudioStreamWAV).duplicate()
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_begin = 0
+	s.loop_end = int(s.get_length() * s.mix_rate)
+	_fire_loop = AudioStreamPlayer.new()
+	_fire_loop.stream = s
+	_fire_loop.volume_db = -10.0
+	add_child(_fire_loop)
+	_fire_loop.play()
 
 func take_damage(amount: float, _from_hero := false) -> void:
 	hp -= amount
 	_since_combat = 0.0
 	queue_redraw()
 	if hp <= 0.0:
+		Sfx.play("jon_die", -2.0, 0.0)   ## "Male Death Sound" (Freesound 554443, CC0), escolha do usuário 15/12
 		queue_free()
 
 # ---------------------------------------------------------------------------

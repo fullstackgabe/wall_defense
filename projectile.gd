@@ -58,4 +58,5 @@ func _aim_point(t: Node2D) -> Vector2:
 func _on_hit() -> void:
 	if is_instance_valid(_target) and _target.has_method("take_damage"):
 		_target.take_damage(damage)
+		Sfx.play("arrow_hit", -6.0, 0.08)   ## flecha acertando qualquer bicho = 2ª parte da besta (usuário 14/12)
 	queue_free()

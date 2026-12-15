@@ -8,6 +8,7 @@ var lives: int = STARTING_LIVES
 
 enum State { PREP, GAME_OVER }
 var state: State = State.PREP
+var started := false   ## já passou pela tela de início (não volta ao recarregar a cena)
 
 signal gold_changed(value: int)
 signal lives_changed(value: int)

@@ -25,6 +25,7 @@ var _hands: Array = []
 var _beam_glow: Line2D
 var _beam: Line2D
 var _beam_t := 0.0
+var _zap_cd := 0.0   ## intervalo do som do raio (zap repete enquanto o raio está ligado)
 var _t := 0.0
 
 func _init() -> void:
@@ -130,7 +131,11 @@ func _process(delta: float) -> void:
 	if target == null:
 		_beam.visible = false
 		_beam_glow.visible = false
+		_set_shock_loop(false)
 		return
+	if not _beam.visible:
+		Sfx.play("crystal_shoot", -8.0, 0.05)   ## "Jelly Beam" (Freesound 127847, CC0) ao ligar o raio (usuário 14/12)
+	_set_shock_loop(true)
 	## raio constante: dano aos poucos
 	var mult := boss_mult if target is NightKing else 1.0
 	target.take_damage(DPS * mult * delta, false, target.get("crystal_resist") if target.get("crystal_resist") != null else -1.0)
@@ -138,6 +143,26 @@ func _process(delta: float) -> void:
 	if is_instance_valid(target) and target.has_method("apply_shock"):
 		target.apply_shock(SHOCK_DPS * mult, SHOCK_TIME)
 	_update_beam(target, delta)
+
+var _shock_loop: AudioStreamPlayer = null
+
+## Choque contínuo enquanto o raio está ligado ("Electric Zap Loop", Freesound 531421, CC0).
+func _set_shock_loop(on: bool) -> void:
+	if on and _shock_loop == null:
+		var s: AudioStreamWAV = (load("res://sfx/crystal_loop.wav") as AudioStreamWAV).duplicate()
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		s.loop_end = int(s.get_length() * s.mix_rate)
+		_shock_loop = AudioStreamPlayer.new()
+		_shock_loop.stream = s
+		_shock_loop.volume_db = -14.0
+		add_child(_shock_loop)
+	if _shock_loop == null:
+		return
+	if on and not _shock_loop.playing:
+		_shock_loop.play()
+	elif not on and _shock_loop.playing:
+		_shock_loop.stop()
 
 func _update_beam(target: Node2D, delta: float) -> void:
 	if not is_instance_valid(target):

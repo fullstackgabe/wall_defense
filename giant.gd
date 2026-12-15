@@ -4,6 +4,7 @@ extends "res://enemy_base.gd"
 ## Caveirão (onda 3): o esqueleto normal em tamanho gigante, com lança. Lento, muita vida.
 
 func _setup() -> void:
+	bone_death = true   ## desmonta em ossos ao morrer (usuário 14/12)
 	max_hp       = 720.0   ## 420 → 720 (usuário: "aumente bastante a vida… que dê trabalho"); espada de fogo: 12 golpes
 	hp           = 720.0
 	melee_damage = 18.0    ## 30 → 18 para o Jon aguentar a luta longa (~12 s)

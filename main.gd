@@ -36,6 +36,7 @@ var _respawn_canvas: CanvasLayer = null
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	Sfx.stop_music()   ## música só na tela inicial (usuário 14/12)
 	$Camera2D.zoom = Vector2(CAMERA_ZOOM, CAMERA_ZOOM)
 	_tower_menu.scale = Vector2.ONE / CAMERA_ZOOM   # menu no mundo, mas do mesmo tamanho na tela
 	_wave_manager = _WaveManager.new()
@@ -64,6 +65,7 @@ func _ready() -> void:
 	_wave_manager.victory.connect(_show_victory)
 	_build_respawn_ui()
 	_spawn_jon_snow()
+	## a tela de início virou o menu animado (title_screen.tscn, 14/12/2026); _show_start ficou sem uso
 
 # ---------------------------------------------------------------------------
 
@@ -137,6 +139,7 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 		var t = pad.remove_tower()
 		if t != null:
 			GameState.add_gold(_tower_menu.sell_value(t.tower_type))
+			pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("coin")
 			t.queue_free()
 		return
 	if _map.tower_count() >= _tower_menu.MAX_TOWERS:
@@ -144,19 +147,55 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 	var script = TOWER_SCRIPTS.get(tower_type)
 	if script and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
 		pad.place_tower(script.new())
+		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("tower_build")
 
 func _on_state_changed(new_state: GameState.State) -> void:
 	if new_state == GameState.State.GAME_OVER:
 		_show_game_over()
 
 func _show_game_over() -> void:
+	Sfx.stop_music()
+	pass  ## som removido (usuário 14/12): Sfx.play("defeat", 0.0, 0.0)
 	_show_end("A MURALHA CAIU", Styles.BLOOD.lightened(0.3))
 
 ## O Night King morreu na onda final.
 func _show_victory() -> void:
+	Sfx.stop_music()
+	pass  ## som removido (usuário 14/12): Sfx.play("victory", 0.0, 0.0)
 	_show_end("VITÓRIA", Styles.ICE)
 
+## Tela de início (14/12/2026, usuário: "botão de iniciar com a tela igual à de game over"):
+## mesmo visual da tela de fim; o jogo fica pausado até clicar. Só aparece ao abrir o jogo —
+## "Jogar de novo" recarrega a cena e vai direto para a partida (GameState.started).
+func _show_start() -> void:
+	var canvas := _overlay("DEFENDA A MURALHA", Styles.ICE, "Iniciar", Callable())
+	var btn: Button = canvas.get_meta("button")
+	btn.pressed.connect(func():
+		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
+		GameState.started = true
+		get_tree().paused = false
+		canvas.queue_free())
+	get_tree().paused = true
+
 func _show_end(text: String, color: Color) -> void:
+	var canvas := _overlay(text, color, "Jogar de novo", _restart)
+	var menu := Button.new()
+	menu.text = "Menu"
+	menu.custom_minimum_size = Vector2(200, 46)
+	menu.position = Vector2(1280 / 2.0 - 100, 420)
+	menu.add_theme_font_size_override("font_size", 16)
+	Styles.gold_button(menu, Styles.GOLD, Styles.GOLD.lightened(0.2))
+	menu.pressed.connect(func():
+		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
+		get_tree().paused = false
+		GameState.reset()
+		get_tree().change_scene_to_file("res://title_screen.tscn"))
+	canvas.add_child(menu)
+	_tower_menu.hide_menu()
+	get_tree().paused = true
+
+## Fundo escuro + título + botão dourado (usado pelo início, vitória e derrota).
+func _overlay(text: String, color: Color, btn_text: String, on_press: Callable) -> CanvasLayer:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 10
 	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -177,18 +216,19 @@ func _show_end(text: String, color: Color) -> void:
 	canvas.add_child(title)
 
 	var btn := Button.new()
-	btn.text = "Jogar de novo"
+	btn.text = btn_text
 	btn.custom_minimum_size = Vector2(200, 46)
 	btn.position = Vector2(1280 / 2.0 - 100, 360)
 	btn.add_theme_font_size_override("font_size", 16)
 	Styles.gold_button(btn, Styles.GOLD, Styles.GOLD.lightened(0.2))
-	btn.pressed.connect(_restart)
+	if on_press.is_valid():
+		btn.pressed.connect(on_press)
 	canvas.add_child(btn)
-
-	_tower_menu.hide_menu()
-	get_tree().paused = true
+	canvas.set_meta("button", btn)
+	return canvas
 
 func _restart() -> void:
+	pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
 	get_tree().paused = false
 	GameState.reset()
 	get_tree().reload_current_scene()

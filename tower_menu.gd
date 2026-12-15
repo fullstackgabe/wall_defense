@@ -16,13 +16,13 @@ signal cancelled
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
 const TOWER_DEFS := [
 	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
-	 "desc": "Rápida · fraca no Night King",
+	 "desc": "Rápida · fraca no Rei do Gelo",
 	 "script": "res://archer_tower.gd"},
-	{"type": "wildfire",    "label": "Fogovivo", "cost": 200, "locked": false,
+	{"type": "wildfire",    "label": "Fogo Grego", "cost": 200, "locked": false,
 	 "desc": "Área · lentidão e queimadura",
 	 "script": "res://wildfire_tower.gd"},
-	{"type": "dragonglass", "label": "Vidro de Dragão", "cost": 300, "locked": false,
-	 "desc": "Forte · mata o Night King",
+	{"type": "dragonglass", "label": "Obsidiana", "cost": 300, "locked": false,
+	 "desc": "Forte · mata o Rei do Gelo",
 	 "script": "res://dragonglass_tower.gd"},
 ]
 

@@ -122,4 +122,5 @@ func _shoot(target: Node2D) -> void:
 		var tflight := clampf(from.distance_to(aim) / 340.0, 0.5, 1.2)
 		aim += v * tflight * 0.9
 	b.setup(from, aim, DAMAGE, boss_mult)
+	Sfx.play("fire_launch", -8.0)   ## som de torre de volta (usuário 14/12)
 	get_parent().get_parent().add_child(b)

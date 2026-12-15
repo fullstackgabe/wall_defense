@@ -3,9 +3,10 @@ extends Control
 ## Poder da espada de fogo — espada DEITADA num quadro igual ao painel do HUD, no canto
 ## superior direito, na mesma linha de ouro/vidas (ponta para a esquerda, cabo à direita).
 ## Carrega matando inimigos: o fogo vai tomando a lâmina do cabo até a ponta (0–100%).
-## Em 100% a borda pulsa — clique para ativar. Ativa: a espada do Jon pega fogo por FIRE_HITS
-## golpes; cada golpe gasta um pouco (o fogo volta da ponta para o cabo). NÃO gasta com o tempo.
-## Só os golpes do Jon carregam/gastam (dano das torres não conta). Acabou: recarrega do zero.
+## (14/12, usuário) Dá para ativar com QUALQUER quantidade de fogo, não só em 100%, e o visual é
+## sempre o mesmo (sem pulsar/destacar em 100%). Ativa: cada golpe do Jon gasta o fogo que tem;
+## clicar de novo apaga e guarda o que sobrou. Sem fogo não ativa. Só os golpes do Jon
+## carregam/gastam (dano das torres não conta); enquanto queima não carrega.
 
 const Styles = preload("res://styles.gd")
 
@@ -19,9 +20,8 @@ const BLADE_BOTTOM := 96.0     ## onde a lâmina encontra a guarda (px)
 const BLADE_X := 14.0          ## eixo da lâmina no PNG
 const PAD := Vector2(10, 6)
 
-var _kills := 0
+var _fuel := 0.0            ## fogo guardado, em golpes (0..FIRE_HITS)
 var _active := false
-var _left := 0.0
 var _t := 0.0
 var _icon: Texture2D
 var _isz := Vector2.ZERO       ## tamanho do PNG em pé (28×130)
@@ -75,10 +75,10 @@ func _to_panel(p: Vector2) -> Vector2:
 	return PAD + Vector2(p.y, _isz.x - p.x)
 
 func charge() -> float:
-	return clampf(float(_kills) / KILLS_TO_CHARGE, 0.0, 1.0)
+	return clampf(_fuel / FIRE_HITS, 0.0, 1.0)
 
 func is_ready() -> bool:
-	return not _active and _kills >= KILLS_TO_CHARGE
+	return not _active and _fuel > 0.0
 
 func is_active() -> bool:
 	return _active
@@ -86,7 +86,8 @@ func is_active() -> bool:
 func add_kill(amount: int = 1) -> void:
 	if _active:
 		return   ## enquanto queima não carrega
-	_kills = mini(_kills + amount, KILLS_TO_CHARGE)
+	## 30 golpes enchem tudo (matar um caveirão manda 30 = enche de uma vez)
+	_fuel = minf(_fuel + float(amount) * FIRE_HITS / KILLS_TO_CHARGE, FIRE_HITS)
 
 func end_wave() -> void:
 	pass   ## o poder não termina mais com a onda (gasta com o tempo)
@@ -94,22 +95,23 @@ func end_wave() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		if is_ready():
+		if _active:
+			_active = false   ## apaga e guarda o fogo que sobrou
+			expired.emit()
+		elif is_ready():
 			_active = true
-			_left = FIRE_HITS
-			_kills = 0
 			activated.emit()
 
 func _fill() -> float:
-	return (_left / FIRE_HITS) if _active else charge()
+	return charge()
 
 ## Cada golpe do Jon: com a espada apagada, carrega; em chamas, gasta um golpe.
 func on_jon_hit(amount: int) -> void:
 	if _active:
-		_left -= 1.0
-		if _left <= 0.0:
+		_fuel -= 1.0
+		if _fuel <= 0.0:
 			_active = false
-			_left = 0.0
+			_fuel = 0.0
 			expired.emit()
 	else:
 		add_kill(amount)
@@ -125,15 +127,13 @@ func _process(delta: float) -> void:
 		p.position = (a + b) / 2.0 + Vector2(0, 1.0)
 		p.emission_rect_extents = Vector2(maxf(1.0, (b.x - a.x) / 2.0), 1.5)
 		p.emitting = fill > 0.02
-	_fire.modulate.a = 1.0 if (_active or is_ready()) else clampf(0.45 + 0.55 * fill, 0.0, 1.0)
+	_fire.modulate.a = 1.0   ## sempre igual (sem destaque em 100%)
 	queue_redraw()
 
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_t * 6.0)
 	## quadro igual ao painel do HUD; a borda pulsa laranja quando está em 100%
-	var border := Styles.GOLD
-	if is_ready():
-		border = Styles.GOLD.lerp(Color(1.0, 0.5, 0.1), pulse)
+	var border := Styles.GOLD   ## sempre igual (sem pulsar em 100%)
 	draw_style_box(Styles.bordered(Color(Styles.NIGHT, 0.85), border, 8, 2), Rect2(Vector2.ZERO, size))
 	if _icon == null:
 		return

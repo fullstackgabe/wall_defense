@@ -15,3 +15,6 @@ desktop.ini
 
 # Downloads do PixelLab
 *.zip
+
+# Python (tools)
+__pycache__/

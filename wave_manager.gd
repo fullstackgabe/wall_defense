@@ -92,6 +92,7 @@ func _process(delta: float) -> void:
 func _start_wave(n: int) -> void:
 	wave = n
 	wave_changed.emit(wave)
+	pass   ## sem trompa de onda (usuário 14/12)
 	var w: Dictionary = WAVES[wave - 1]
 	if w.kind == "boss":
 		var d = _Dragon.new()
@@ -107,12 +108,15 @@ func _spawn_boss() -> void:
 		return
 	_boss_spawned = true
 	_boss = _spawn_one(_NightKing, "C")
+	pass  ## som removido (usuário 14/12): Sfx.play("boss_roar", 0.0, 0.0)
 	_boss.died.connect(func(_e, _r):
 		_finished = true
 		victory.emit())
 
 func _spawn_one(kind, lane: String):
 	var enemy = kind.new()
+	if kind == _Giant:
+		pass  ## som removido (usuário 14/12): Sfx.play("giant_stomp", 0.0, 0.0)
 	_spawn_parent.add_child(enemy)
 	enemy.start_path(_map.get_full_path(lane))
 	enemy.died.connect(_on_enemy_died)

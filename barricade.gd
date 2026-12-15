@@ -88,6 +88,7 @@ func take_damage(amount: float) -> void:
 		return
 	hp = maxf(0.0, hp - amount)
 	if hp <= 0.0:
+		Sfx.play("barricade_break", 0.0, 0.0)
 		_set_broken(true)
 
 func _set_broken(broken: bool) -> void:

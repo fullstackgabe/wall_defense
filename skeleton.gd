@@ -4,6 +4,7 @@ extends "res://enemy_base.gd"
 ## Vagante (esqueleto/wight): inimigo comum. O Night King é o chefe (o dobro do Jon Snow).
 
 func _setup() -> void:
+	bone_death = true   ## desmonta em ossos ao morrer (usuário 14/12)
 	max_hp       = 40.0   ## 25 → 20 → 30 → 24 → 28 → 40 (pedido do usuário: mais vida)
 	hp           = 40.0
 	melee_damage = 12.5

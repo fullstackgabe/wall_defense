@@ -4,6 +4,7 @@ extends "res://enemy_base.gd"
 ## Lobo-gigante zumbi: inimigo da onda 2. Mais rápido e mais forte que o esqueleto.
 
 func _setup() -> void:
+	die_sound = "wolf_die"   ## "Dog death cry" (Freesound 724927, CC0), escolha do usuário 14/12
 	max_hp       = 80.0   ## 44 → 65 → 80 (uma torre de fogovivo sozinha segurava a onda)
 	hp           = 80.0
 	melee_damage = 7.0

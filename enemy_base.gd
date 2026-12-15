@@ -213,6 +213,11 @@ func _on_attack_hit() -> void:
 		var dmg := melee_damage
 		if _engaged_hero.is_in_group("barricades"):
 			dmg *= barricade_mult
+			Sfx.play("barricade_hit", -6.0)
+		elif _engaged_hero is JonSnow:
+			Sfx.play("jon_hurt", -6.0)   ## o Jon levando golpe (usuário 14/12)
+		else:
+			Sfx.play("melee_hit", -8.0)
 		_engaged_hero.take_damage(dmg)
 
 ## tower_resist: multiplica o dano de torres/projéteis/queimadura (o caveirão é quase imune);
@@ -220,6 +225,11 @@ func _on_attack_hit() -> void:
 var tower_resist := 1.0
 var crystal_resist := 1.0
 var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (caveirão sente mais que das outras torres)
+
+var _hurt_ms := -100000
+var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
+var die_sound := "enemy_die"   ## esqueleto: pescoço quebrando (Freesound 144159); lobo: "wolf_die"
+var hurt_sound := ""   ## bichos sem som de dano; cada torre tem som de disparo + acerto (usuário 14/12)   ## vazio = sem som ao levar dano (usuário 14/12: o golpe do Jon já tem som de espada); lobo usa "wolf_hurt"   ## som de levar dano; o lobo usa "wolf_hurt" (ganido)
 
 func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 	if hp <= 0.0:
@@ -230,13 +240,29 @@ func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 		amount *= tower_resist if resist < 0.0 else resist
 	hp -= amount
 	queue_redraw()
+	## som de dano de QUALQUER fonte (Jon, flecha, fogo, raio) — usuário 14/12: "o inimigo levando
+	## dano não tem som, só quando morre". Por inimigo no máx. 1 a cada 0,3 s; ticks pequenos
+	## (queimadura/choque por quadro) não tocam.
+	if hp > 0.0 and amount >= 1.0 and hurt_sound != "":
+		var now := Time.get_ticks_msec()
+		if now - _hurt_ms >= 200:
+			_hurt_ms = now
+			Sfx.play(hurt_sound, -2.0, 0.12)   ## mais alto (usuário 14/12: "falta som dos inimigos levando dano")
 	if hp <= 0.0:
+		Sfx.play(die_sound, -6.0, 0.1)
+		if bone_death and _anim and _anim._sprite and get_parent():
+			var fx := preload("res://bone_collapse.gd").new()
+			fx.global_position = global_position
+			get_parent().add_child(fx)
+			fx.global_position = global_position
+			fx.setup(_anim._sprite)
 		died.emit(self, gold_reward)
 		queue_free()
 
 # ---------------------------------------------------------------------------
 
 func _on_reached_end() -> void:
+	Sfx.play("life_lost", -2.0, 0.0)
 	escaped.emit(self, lives_damage)
 	queue_free()
 

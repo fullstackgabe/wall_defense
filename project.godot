@@ -10,13 +10,15 @@ config_version=5
 
 [application]
 
-config/name="wall_defense"
-run/main_scene="uid://dqryquirc4ftt"
+config/name="A Última Muralha"
+run/main_scene="res://title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
+Sfx="*res://sfx.gd"
+OrientationHint="*res://orientation_hint.gd"
 GameState="*res://game_state.gd"
 
 [display]

@@ -1,0 +1,977 @@
+[
+ {
+  "jogo": "muralha",
+  "key": "sword_hit",
+  "desc": "Jon batendo com a espada",
+  "opts": [
+   {
+    "id": "161098",
+    "name": "arrow_damage.wav",
+    "mp3": "https://cdn.freesound.org/previews/161/161098_1350353-hq.mp3",
+    "page": "https://freesound.org/s/161098/"
+   },
+   {
+    "id": "439538",
+    "name": "Epic Sword Clang 2.wav",
+    "mp3": "https://cdn.freesound.org/previews/439/439538_3928631-hq.mp3",
+    "page": "https://freesound.org/s/439538/"
+   },
+   {
+    "id": "420674",
+    "name": "Deep Cut / Slash / Gash",
+    "mp3": "https://cdn.freesound.org/previews/420/420674_6544098-hq.mp3",
+    "page": "https://freesound.org/s/420674/"
+   },
+   {
+    "id": "442903",
+    "name": "Slash",
+    "mp3": "https://cdn.freesound.org/previews/442/442903_71257-hq.mp3",
+    "page": "https://freesound.org/s/442903/"
+   },
+   {
+    "id": "370204",
+    "name": "samurai slash",
+    "mp3": "https://cdn.freesound.org/previews/370/370204_4682356-hq.mp3",
+    "page": "https://freesound.org/s/370204/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "sword_fire_hit",
+  "desc": "Golpe com a espada em chamas",
+  "opts": [
+   {
+    "id": "263595",
+    "name": "swoosh.wav",
+    "mp3": "https://cdn.freesound.org/previews/263/263595_4946670-hq.mp3",
+    "page": "https://freesound.org/s/263595/"
+   },
+   {
+    "id": "323526",
+    "name": "Bloody Blade 2.wav",
+    "mp3": "https://cdn.freesound.org/previews/323/323526_4336114-hq.mp3",
+    "page": "https://freesound.org/s/323526/"
+   },
+   {
+    "id": "268227",
+    "name": "Swing.mp3",
+    "mp3": "https://cdn.freesound.org/previews/268/268227_5078136-hq.mp3",
+    "page": "https://freesound.org/s/268227/"
+   },
+   {
+    "id": "268226",
+    "name": "Woosh 2.mp3",
+    "mp3": "https://cdn.freesound.org/previews/268/268226_5078136-hq.mp3",
+    "page": "https://freesound.org/s/268226/"
+   },
+   {
+    "id": "547042",
+    "name": "Hit Impact Sword 3",
+    "mp3": "https://cdn.freesound.org/previews/547/547042_7614679-hq.mp3",
+    "page": "https://freesound.org/s/547042/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "sword_ignite",
+  "desc": "Espada pegando fogo",
+  "opts": [
+   {
+    "id": "171255",
+    "name": "Sliding Trailer Woosh",
+    "mp3": "https://cdn.freesound.org/previews/171/171255_71257-hq.mp3",
+    "page": "https://freesound.org/s/171255/"
+   },
+   {
+    "id": "244926",
+    "name": "fire-whoosh.wav",
+    "mp3": "https://cdn.freesound.org/previews/244/244926_3983630-hq.mp3",
+    "page": "https://freesound.org/s/244926/"
+   },
+   {
+    "id": "178886",
+    "name": "red whoosh gladiator 04.wav",
+    "mp3": "https://cdn.freesound.org/previews/178/178886_84709-hq.mp3",
+    "page": "https://freesound.org/s/178886/"
+   },
+   {
+    "id": "384919",
+    "name": "Crossbow Firing and Hitting Target",
+    "mp3": "https://cdn.freesound.org/previews/384/384919_984733-hq.mp3",
+    "page": "https://freesound.org/s/384919/"
+   },
+   {
+    "id": "260584",
+    "name": "Basic Fire whoosh 3",
+    "mp3": "https://cdn.freesound.org/previews/260/260584_3968707-hq.mp3",
+    "page": "https://freesound.org/s/260584/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "jon_hurt",
+  "desc": "Jon levando golpe",
+  "opts": [
+   {
+    "id": "547209",
+    "name": "Voice_AdultMale_PainGrunts_09.wav",
+    "mp3": "https://cdn.freesound.org/previews/547/547209_129727-hq.mp3",
+    "page": "https://freesound.org/s/547209/"
+   },
+   {
+    "id": "554443",
+    "name": "Male Death Sound",
+    "mp3": "https://cdn.freesound.org/previews/554/554443_6512859-hq.mp3",
+    "page": "https://freesound.org/s/554443/"
+   },
+   {
+    "id": "413186",
+    "name": "male_hurt9.ogg",
+    "mp3": "https://cdn.freesound.org/previews/413/413186_8090574-hq.mp3",
+    "page": "https://freesound.org/s/413186/"
+   },
+   {
+    "id": "818868",
+    "name": "Surfer dude - Grunt",
+    "mp3": "https://cdn.freesound.org/previews/818/818868_5287430-hq.mp3",
+    "page": "https://freesound.org/s/818868/"
+   },
+   {
+    "id": "863709",
+    "name": "Damage Hurt ooh!",
+    "mp3": "https://cdn.freesound.org/previews/863/863709_8627438-hq.mp3",
+    "page": "https://freesound.org/s/863709/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "enemy_die",
+  "desc": "Esqueleto morrendo",
+  "opts": [
+   {
+    "id": "134025",
+    "name": "Necksnap_build.wav",
+    "mp3": "https://cdn.freesound.org/previews/134/134025_1911785-hq.mp3",
+    "page": "https://freesound.org/s/134025/"
+   },
+   {
+    "id": "399183",
+    "name": "Major punch",
+    "mp3": "https://cdn.freesound.org/previews/399/399183_3287894-hq.mp3",
+    "page": "https://freesound.org/s/399183/"
+   },
+   {
+    "id": "434147",
+    "name": "Punch",
+    "mp3": "https://cdn.freesound.org/previews/434/434147_7704891-hq.mp3",
+    "page": "https://freesound.org/s/434147/"
+   },
+   {
+    "id": "144159",
+    "name": "BreakingNeck.wav",
+    "mp3": "https://cdn.freesound.org/previews/144/144159_394245-hq.mp3",
+    "page": "https://freesound.org/s/144159/"
+   },
+   {
+    "id": "392883",
+    "name": "Hard Candy / Bone Crunch",
+    "mp3": "https://cdn.freesound.org/previews/392/392883_3530854-hq.mp3",
+    "page": "https://freesound.org/s/392883/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "wolf_hurt",
+  "desc": "Lobo levando dano (ganido)",
+  "opts": [
+   {
+    "id": "350593",
+    "name": "Chihuahua Puppy Whine",
+    "mp3": "https://cdn.freesound.org/previews/350/350593_6433555-hq.mp3",
+    "page": "https://freesound.org/s/350593/"
+   },
+   {
+    "id": "72723",
+    "name": "Bark of impatience.mp3",
+    "mp3": "https://cdn.freesound.org/previews/72/72723_422555-hq.mp3",
+    "page": "https://freesound.org/s/72723/"
+   },
+   {
+    "id": "724927",
+    "name": "Dog death cry - video game quality / bad-ish quality",
+    "mp3": "https://cdn.freesound.org/previews/724/724927_15139380-hq.mp3",
+    "page": "https://freesound.org/s/724927/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "arrow_shoot",
+  "desc": "Torre de flecha atirando",
+  "opts": [
+   {
+    "id": "521552",
+    "name": "Arrow Impact",
+    "mp3": "https://cdn.freesound.org/previews/521/521552_11543986-hq.mp3",
+    "page": "https://freesound.org/s/521552/"
+   },
+   {
+    "id": "384919",
+    "name": "Crossbow Firing and Hitting Target",
+    "mp3": "https://cdn.freesound.org/previews/384/384919_984733-hq.mp3",
+    "page": "https://freesound.org/s/384919/"
+   },
+   {
+    "id": "534956",
+    "name": "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01",
+    "mp3": "https://cdn.freesound.org/previews/534/534956_579267-hq.mp3",
+    "page": "https://freesound.org/s/534956/"
+   },
+   {
+    "id": "443818",
+    "name": "38 Tensar Arco.wav",
+    "mp3": "https://cdn.freesound.org/previews/443/443818_9184212-hq.mp3",
+    "page": "https://freesound.org/s/443818/"
+   },
+   {
+    "id": "443817",
+    "name": "39 Tensar Arco.wav",
+    "mp3": "https://cdn.freesound.org/previews/443/443817_9184212-hq.mp3",
+    "page": "https://freesound.org/s/443817/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "arrow_hit",
+  "desc": "Flecha acertando",
+  "opts": [
+   {
+    "id": "205938",
+    "name": "Arrow Impact",
+    "mp3": "https://cdn.freesound.org/previews/205/205938_3842302-hq.mp3",
+    "page": "https://freesound.org/s/205938/"
+   },
+   {
+    "id": "521552",
+    "name": "Arrow Impact",
+    "mp3": "https://cdn.freesound.org/previews/521/521552_11543986-hq.mp3",
+    "page": "https://freesound.org/s/521552/"
+   },
+   {
+    "id": "384919",
+    "name": "Crossbow Firing and Hitting Target",
+    "mp3": "https://cdn.freesound.org/previews/384/384919_984733-hq.mp3",
+    "page": "https://freesound.org/s/384919/"
+   },
+   {
+    "id": "708223",
+    "name": "Arrow_Hit_1",
+    "mp3": "https://cdn.freesound.org/previews/708/708223_14777969-hq.mp3",
+    "page": "https://freesound.org/s/708223/"
+   },
+   {
+    "id": "534956",
+    "name": "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01",
+    "mp3": "https://cdn.freesound.org/previews/534/534956_579267-hq.mp3",
+    "page": "https://freesound.org/s/534956/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "fire_launch",
+  "desc": "Fogo Grego disparando",
+  "opts": [
+   {
+    "id": "60013",
+    "name": "Whoosh",
+    "mp3": "https://cdn.freesound.org/previews/60/60013_71257-hq.mp3",
+    "page": "https://freesound.org/s/60013/"
+   },
+   {
+    "id": "169867",
+    "name": "swoosh",
+    "mp3": "https://cdn.freesound.org/previews/169/169867_2834921-hq.mp3",
+    "page": "https://freesound.org/s/169867/"
+   },
+   {
+    "id": "683101",
+    "name": "quick woosh",
+    "mp3": "https://cdn.freesound.org/previews/683/683101_6253486-hq.mp3",
+    "page": "https://freesound.org/s/683101/"
+   },
+   {
+    "id": "127197",
+    "name": "fast simple chop 5.aif",
+    "mp3": "https://cdn.freesound.org/previews/127/127197_162543-hq.mp3",
+    "page": "https://freesound.org/s/127197/"
+   },
+   {
+    "id": "346373",
+    "name": "Throwing / Whip Effect",
+    "mp3": "https://cdn.freesound.org/previews/346/346373_4882199-hq.mp3",
+    "page": "https://freesound.org/s/346373/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "fire_explode",
+  "desc": "Fogo Grego explodindo",
+  "opts": [
+   {
+    "id": "163458",
+    "name": "Grenade Launcher",
+    "mp3": "https://cdn.freesound.org/previews/163/163458_2263027-hq.mp3",
+    "page": "https://freesound.org/s/163458/"
+   },
+   {
+    "id": "213925",
+    "name": "pistol_riccochet.ogg",
+    "mp3": "https://cdn.freesound.org/previews/213/213925_3930831-hq.mp3",
+    "page": "https://freesound.org/s/213925/"
+   },
+   {
+    "id": "162455",
+    "name": "Cannonball.mp3",
+    "mp3": "https://cdn.freesound.org/previews/162/162455_311243-hq.mp3",
+    "page": "https://freesound.org/s/162455/"
+   },
+   {
+    "id": "184651",
+    "name": "Cannon5.wav",
+    "mp3": "https://cdn.freesound.org/previews/184/184651_2906575-hq.mp3",
+    "page": "https://freesound.org/s/184651/"
+   },
+   {
+    "id": "455547",
+    "name": "Firework Single Rocket #2",
+    "mp3": "https://cdn.freesound.org/previews/455/455547_2247456-hq.mp3",
+    "page": "https://freesound.org/s/455547/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "crystal_shoot",
+  "desc": "Obsidiana (raio mágico)",
+  "opts": [
+   {
+    "id": "264779",
+    "name": "Civilian Stun Gun 1/10s zap",
+    "mp3": "https://cdn.freesound.org/previews/264/264779_2886479-hq.mp3",
+    "page": "https://freesound.org/s/264779/"
+   },
+   {
+    "id": "609025",
+    "name": "Power down 2 - Rpg",
+    "mp3": "https://cdn.freesound.org/previews/609/609025_11785387-hq.mp3",
+    "page": "https://freesound.org/s/609025/"
+   },
+   {
+    "id": "752236",
+    "name": "Short Negative Zap from fleurx_improv_00 by vekoN",
+    "mp3": "https://cdn.freesound.org/previews/752/752236_71257-hq.mp3",
+    "page": "https://freesound.org/s/752236/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "barricade_hit",
+  "desc": "Barricada levando golpe",
+  "opts": [
+   {
+    "id": "447922",
+    "name": "Thud / Falling on wooden floor / Snapping, breaking neck",
+    "mp3": "https://cdn.freesound.org/previews/447/447922_9159316-hq.mp3",
+    "page": "https://freesound.org/s/447922/"
+   },
+   {
+    "id": "244325",
+    "name": "Knock_on_door.wav",
+    "mp3": "https://cdn.freesound.org/previews/244/244325_3151690-hq.mp3",
+    "page": "https://freesound.org/s/244325/"
+   },
+   {
+    "id": "536777",
+    "name": "Smash.ogg",
+    "mp3": "https://cdn.freesound.org/previews/536/536777_1415754-hq.mp3",
+    "page": "https://freesound.org/s/536777/"
+   },
+   {
+    "id": "574821",
+    "name": "Slash1.ogg",
+    "mp3": "https://cdn.freesound.org/previews/574/574821_10771194-hq.mp3",
+    "page": "https://freesound.org/s/574821/"
+   },
+   {
+    "id": "114683",
+    "name": "whack02.mp3",
+    "mp3": "https://cdn.freesound.org/previews/114/114683_1855536-hq.mp3",
+    "page": "https://freesound.org/s/114683/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "barricade_break",
+  "desc": "Barricada quebrando",
+  "opts": [
+   {
+    "id": "164472",
+    "name": "Crack of branch 3.wav",
+    "mp3": "https://cdn.freesound.org/previews/164/164472_2104797-hq.mp3",
+    "page": "https://freesound.org/s/164472/"
+   },
+   {
+    "id": "447922",
+    "name": "Thud / Falling on wooden floor / Snapping, breaking neck",
+    "mp3": "https://cdn.freesound.org/previews/447/447922_9159316-hq.mp3",
+    "page": "https://freesound.org/s/447922/"
+   },
+   {
+    "id": "156578",
+    "name": "Picture frame dropped on wood floor, shatters.wav",
+    "mp3": "https://cdn.freesound.org/previews/156/156578_1480854-hq.mp3",
+    "page": "https://freesound.org/s/156578/"
+   },
+   {
+    "id": "536777",
+    "name": "Smash.ogg",
+    "mp3": "https://cdn.freesound.org/previews/536/536777_1415754-hq.mp3",
+    "page": "https://freesound.org/s/536777/"
+   },
+   {
+    "id": "66780",
+    "name": "Crate Break 4.wav",
+    "mp3": "https://cdn.freesound.org/previews/66/66780_242154-hq.mp3",
+    "page": "https://freesound.org/s/66780/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "giant_stomp",
+  "desc": "Passo do gigante",
+  "opts": [
+   {
+    "id": "813056",
+    "name": "Big robot footstep",
+    "mp3": "https://cdn.freesound.org/previews/813/813056_8698658-hq.mp3",
+    "page": "https://freesound.org/s/813056/"
+   },
+   {
+    "id": "684854",
+    "name": "foot steps.mp3",
+    "mp3": "https://cdn.freesound.org/previews/684/684854_14887702-hq.mp3",
+    "page": "https://freesound.org/s/684854/"
+   },
+   {
+    "id": "815039",
+    "name": "Big robot footstep 005",
+    "mp3": "https://cdn.freesound.org/previews/815/815039_8698658-hq.mp3",
+    "page": "https://freesound.org/s/815039/"
+   },
+   {
+    "id": "813053",
+    "name": "Big robot footstep 002",
+    "mp3": "https://cdn.freesound.org/previews/813/813053_8698658-hq.mp3",
+    "page": "https://freesound.org/s/813053/"
+   },
+   {
+    "id": "813054",
+    "name": "Big robot footstep 003",
+    "mp3": "https://cdn.freesound.org/previews/813/813054_8698658-hq.mp3",
+    "page": "https://freesound.org/s/813054/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "boss_roar",
+  "desc": "Rugido do Rei do Gelo",
+  "opts": [
+   {
+    "id": "85568",
+    "name": "DRAGON_ROAR.wav",
+    "mp3": "https://cdn.freesound.org/previews/85/85568_1206321-hq.mp3",
+    "page": "https://freesound.org/s/85568/"
+   },
+   {
+    "id": "204912",
+    "name": "Didgeridoo Monster Roar",
+    "mp3": "https://cdn.freesound.org/previews/204/204912_3048844-hq.mp3",
+    "page": "https://freesound.org/s/204912/"
+   },
+   {
+    "id": "489901",
+    "name": "Scary Monster Roar #2",
+    "mp3": "https://cdn.freesound.org/previews/489/489901_10418401-hq.mp3",
+    "page": "https://freesound.org/s/489901/"
+   },
+   {
+    "id": "132874",
+    "name": "Monster Short Roar.wav",
+    "mp3": "https://cdn.freesound.org/previews/132/132874_2337290-hq.mp3",
+    "page": "https://freesound.org/s/132874/"
+   },
+   {
+    "id": "466830",
+    "name": "Dragon: Snarl, Roar + Attack",
+    "mp3": "https://cdn.freesound.org/previews/466/466830_9159316-hq.mp3",
+    "page": "https://freesound.org/s/466830/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "dragon_roar",
+  "desc": "Rugido do dragão",
+  "opts": [
+   {
+    "id": "85568",
+    "name": "DRAGON_ROAR.wav",
+    "mp3": "https://cdn.freesound.org/previews/85/85568_1206321-hq.mp3",
+    "page": "https://freesound.org/s/85568/"
+   },
+   {
+    "id": "442964",
+    "name": "Dragon Roar",
+    "mp3": "https://cdn.freesound.org/previews/442/442964_71257-hq.mp3",
+    "page": "https://freesound.org/s/442964/"
+   },
+   {
+    "id": "466830",
+    "name": "Dragon: Snarl, Roar + Attack",
+    "mp3": "https://cdn.freesound.org/previews/466/466830_9159316-hq.mp3",
+    "page": "https://freesound.org/s/466830/"
+   },
+   {
+    "id": "342204",
+    "name": "Beast Snarling",
+    "mp3": "https://cdn.freesound.org/previews/342/342204_3908740-hq.mp3",
+    "page": "https://freesound.org/s/342204/"
+   },
+   {
+    "id": "442966",
+    "name": "Dragon Hurt",
+    "mp3": "https://cdn.freesound.org/previews/442/442966_71257-hq.mp3",
+    "page": "https://freesound.org/s/442966/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "dragon_breath",
+  "desc": "Sopro gelado do dragão",
+  "opts": [
+   {
+    "id": "396447",
+    "name": "Freezing HZA",
+    "mp3": "https://cdn.freesound.org/previews/396/396447_123355-hq.mp3",
+    "page": "https://freesound.org/s/396447/"
+   },
+   {
+    "id": "685253",
+    "name": "Freeze sound effect FX",
+    "mp3": "https://cdn.freesound.org/previews/685/685253_5175373-hq.mp3",
+    "page": "https://freesound.org/s/685253/"
+   },
+   {
+    "id": "436785",
+    "name": "shiver",
+    "mp3": "https://cdn.freesound.org/previews/436/436785_4347097-hq.mp3",
+    "page": "https://freesound.org/s/436785/"
+   },
+   {
+    "id": "138484",
+    "name": "Chill Hit",
+    "mp3": "https://cdn.freesound.org/previews/138/138484_758593-hq.mp3",
+    "page": "https://freesound.org/s/138484/"
+   },
+   {
+    "id": "263915",
+    "name": "Ice 9",
+    "mp3": "https://cdn.freesound.org/previews/263/263915_4056007-hq.mp3",
+    "page": "https://freesound.org/s/263915/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "ice_crack",
+  "desc": "Torre congelada quebrando",
+  "opts": [
+   {
+    "id": "422633",
+    "name": "Break something (ice/glass/...)",
+    "mp3": "https://cdn.freesound.org/previews/422/422633_8455865-hq.mp3",
+    "page": "https://freesound.org/s/422633/"
+   },
+   {
+    "id": "719973",
+    "name": "ICEBrk_Break04_InMotionAudio_FREESampleSunday",
+    "mp3": "https://cdn.freesound.org/previews/719/719973_14083205-hq.mp3",
+    "page": "https://freesound.org/s/719973/"
+   },
+   {
+    "id": "608685",
+    "name": "Wham n Shatter",
+    "mp3": "https://cdn.freesound.org/previews/608/608685_8905624-hq.mp3",
+    "page": "https://freesound.org/s/608685/"
+   },
+   {
+    "id": "668786",
+    "name": "ice break on ice.wav",
+    "mp3": "https://cdn.freesound.org/previews/668/668786_2397507-hq.mp3",
+    "page": "https://freesound.org/s/668786/"
+   },
+   {
+    "id": "764657",
+    "name": "ice cracking",
+    "mp3": "https://cdn.freesound.org/previews/764/764657_16538157-hq.mp3",
+    "page": "https://freesound.org/s/764657/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "life_lost",
+  "desc": "Vida perdida",
+  "opts": [
+   {
+    "id": "378394",
+    "name": "School bell.wav",
+    "mp3": "https://cdn.freesound.org/previews/378/378394_7020630-hq.mp3",
+    "page": "https://freesound.org/s/378394/"
+   },
+   {
+    "id": "209578",
+    "name": "Cash Register Purchase",
+    "mp3": "https://cdn.freesound.org/previews/209/209578_2558531-hq.mp3",
+    "page": "https://freesound.org/s/209578/"
+   },
+   {
+    "id": "76405",
+    "name": "Old Church Bell.wav",
+    "mp3": "https://cdn.freesound.org/previews/76/76405_1020096-hq.mp3",
+    "page": "https://freesound.org/s/76405/"
+   },
+   {
+    "id": "182879",
+    "name": "Door Bell Rings",
+    "mp3": "https://cdn.freesound.org/previews/182/182879_3296721-hq.mp3",
+    "page": "https://freesound.org/s/182879/"
+   },
+   {
+    "id": "184438",
+    "name": "Cash Register Fake.wav",
+    "mp3": "https://cdn.freesound.org/previews/184/184438_850742-hq.mp3",
+    "page": "https://freesound.org/s/184438/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "victory",
+  "desc": "Vitória",
+  "opts": [
+   {
+    "id": "456966",
+    "name": "Success Fanfare Trumpets.mp3",
+    "mp3": "https://cdn.freesound.org/previews/456/456966_6456158-hq.mp3",
+    "page": "https://freesound.org/s/456966/"
+   },
+   {
+    "id": "415504",
+    "name": "Tadaa.wav",
+    "mp3": "https://cdn.freesound.org/previews/415/415504_6894147-hq.mp3",
+    "page": "https://freesound.org/s/415504/"
+   },
+   {
+    "id": "580310",
+    "name": "Fanfare 2 - Rpg",
+    "mp3": "https://cdn.freesound.org/previews/580/580310_11785387-hq.mp3",
+    "page": "https://freesound.org/s/580310/"
+   },
+   {
+    "id": "269198",
+    "name": "game-win.mp3",
+    "mp3": "https://cdn.freesound.org/previews/269/269198_4409114-hq.mp3",
+    "page": "https://freesound.org/s/269198/"
+   },
+   {
+    "id": "607407",
+    "name": "Fanfare 3 - Rpg",
+    "mp3": "https://cdn.freesound.org/previews/607/607407_11785387-hq.mp3",
+    "page": "https://freesound.org/s/607407/"
+   }
+  ]
+ },
+ {
+  "jogo": "muralha",
+  "key": "defeat",
+  "desc": "Derrota",
+  "opts": [
+   {
+    "id": "253886",
+    "name": "negative_beeps.wav",
+    "mp3": "https://cdn.freesound.org/previews/253/253886_3169537-hq.mp3",
+    "page": "https://freesound.org/s/253886/"
+   },
+   {
+    "id": "175409",
+    "name": "wah wah sad trombone.wav",
+    "mp3": "https://cdn.freesound.org/previews/175/175409_1326576-hq.mp3",
+    "page": "https://freesound.org/s/175409/"
+   },
+   {
+    "id": "483598",
+    "name": "Wrong",
+    "mp3": "https://cdn.freesound.org/previews/483/483598_6436863-hq.mp3",
+    "page": "https://freesound.org/s/483598/"
+   },
+   {
+    "id": "335906",
+    "name": "Fail.mp3",
+    "mp3": "https://cdn.freesound.org/previews/335/335906_5865517-hq.mp3",
+    "page": "https://freesound.org/s/335906/"
+   },
+   {
+    "id": "331912",
+    "name": "Wrong Buzzer",
+    "mp3": "https://cdn.freesound.org/previews/331/331912_3248244-hq.mp3",
+    "page": "https://freesound.org/s/331912/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "shoot",
+  "desc": "Tiro da metralhadora",
+  "opts": [
+   {
+    "id": "415912",
+    "name": "Heathers Gunshot Effect2.wav",
+    "mp3": "https://cdn.freesound.org/previews/415/415912_7107077-hq.mp3",
+    "page": "https://freesound.org/s/415912/"
+   },
+   {
+    "id": "427592",
+    "name": "9mm pistol shot",
+    "mp3": "https://cdn.freesound.org/previews/427/427592_3094998-hq.mp3",
+    "page": "https://freesound.org/s/427592/"
+   },
+   {
+    "id": "427595",
+    "name": "20 gauge shotgun gunshot",
+    "mp3": "https://cdn.freesound.org/previews/427/427595_3094998-hq.mp3",
+    "page": "https://freesound.org/s/427595/"
+   },
+   {
+    "id": "427598",
+    "name": "AR15 pistol shot",
+    "mp3": "https://cdn.freesound.org/previews/427/427598_3094998-hq.mp3",
+    "page": "https://freesound.org/s/427598/"
+   },
+   {
+    "id": "51749",
+    "name": "GUNSHOT.WAV",
+    "mp3": "https://cdn.freesound.org/previews/51/51749_616218-hq.mp3",
+    "page": "https://freesound.org/s/51749/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "enemy_hit",
+  "desc": "Múmia levando tiro",
+  "opts": [
+   {
+    "id": "104183",
+    "name": "punch.wav",
+    "mp3": "https://cdn.freesound.org/previews/104/104183_1690027-hq.mp3",
+    "page": "https://freesound.org/s/104183/"
+   },
+   {
+    "id": "118513",
+    "name": "Punch_02.wav",
+    "mp3": "https://cdn.freesound.org/previews/118/118513_2136023-hq.mp3",
+    "page": "https://freesound.org/s/118513/"
+   },
+   {
+    "id": "127197",
+    "name": "fast simple chop 5.aif",
+    "mp3": "https://cdn.freesound.org/previews/127/127197_162543-hq.mp3",
+    "page": "https://freesound.org/s/127197/"
+   },
+   {
+    "id": "390462",
+    "name": "Punch in the face",
+    "mp3": "https://cdn.freesound.org/previews/390/390462_1325505-hq.mp3",
+    "page": "https://freesound.org/s/390462/"
+   },
+   {
+    "id": "25616",
+    "name": "8 Bit Punch Snare.aif",
+    "mp3": "https://cdn.freesound.org/previews/25/25616_48671-hq.mp3",
+    "page": "https://freesound.org/s/25616/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "enemy_die",
+  "desc": "Múmia virando areia",
+  "opts": [
+   {
+    "id": "536803",
+    "name": "Stone.ogg",
+    "mp3": "https://cdn.freesound.org/previews/536/536803_1415754-hq.mp3",
+    "page": "https://freesound.org/s/536803/"
+   },
+   {
+    "id": "326301",
+    "name": "sandfall3.wav",
+    "mp3": "https://cdn.freesound.org/previews/326/326301_3271346-hq.mp3",
+    "page": "https://freesound.org/s/326301/"
+   },
+   {
+    "id": "611353",
+    "name": "Đổ Muối",
+    "mp3": "https://cdn.freesound.org/previews/611/611353_7554526-hq.mp3",
+    "page": "https://freesound.org/s/611353/"
+   },
+   {
+    "id": "441610",
+    "name": "21-recogiendo-basura.wav",
+    "mp3": "https://cdn.freesound.org/previews/441/441610_6604963-hq.mp3",
+    "page": "https://freesound.org/s/441610/"
+   },
+   {
+    "id": "764656",
+    "name": "dog food in metal bowl",
+    "mp3": "https://cdn.freesound.org/previews/764/764656_16538157-hq.mp3",
+    "page": "https://freesound.org/s/764656/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "player_hurt",
+  "desc": "Jack levando dano (uf grave)",
+  "opts": [
+   {
+    "id": "547209",
+    "name": "Voice_AdultMale_PainGrunts_09.wav",
+    "mp3": "https://cdn.freesound.org/previews/547/547209_129727-hq.mp3",
+    "page": "https://freesound.org/s/547209/"
+   },
+   {
+    "id": "554443",
+    "name": "Male Death Sound",
+    "mp3": "https://cdn.freesound.org/previews/554/554443_6512859-hq.mp3",
+    "page": "https://freesound.org/s/554443/"
+   },
+   {
+    "id": "413186",
+    "name": "male_hurt9.ogg",
+    "mp3": "https://cdn.freesound.org/previews/413/413186_8090574-hq.mp3",
+    "page": "https://freesound.org/s/413186/"
+   },
+   {
+    "id": "818868",
+    "name": "Surfer dude - Grunt",
+    "mp3": "https://cdn.freesound.org/previews/818/818868_5287430-hq.mp3",
+    "page": "https://freesound.org/s/818868/"
+   },
+   {
+    "id": "863709",
+    "name": "Damage Hurt ooh!",
+    "mp3": "https://cdn.freesound.org/previews/863/863709_8627438-hq.mp3",
+    "page": "https://freesound.org/s/863709/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "player_hurt_f",
+  "desc": "Nadia levando dano (uf agudo)",
+  "opts": [
+   {
+    "id": "222501",
+    "name": "Person Knocked Down",
+    "mp3": "https://cdn.freesound.org/previews/222/222501_71257-hq.mp3",
+    "page": "https://freesound.org/s/222501/"
+   },
+   {
+    "id": "261419",
+    "name": "WomanScream.wav",
+    "mp3": "https://cdn.freesound.org/previews/261/261419_2826150-hq.mp3",
+    "page": "https://freesound.org/s/261419/"
+   },
+   {
+    "id": "449702",
+    "name": "Female Scream",
+    "mp3": "https://cdn.freesound.org/previews/449/449702_8541784-hq.mp3",
+    "page": "https://freesound.org/s/449702/"
+   },
+   {
+    "id": "547344",
+    "name": "Ouch !",
+    "mp3": "https://cdn.freesound.org/previews/547/547344_10485775-hq.mp3",
+    "page": "https://freesound.org/s/547344/"
+   },
+   {
+    "id": "203976",
+    "name": "female_hurt.wav",
+    "mp3": "https://cdn.freesound.org/previews/203/203976_2394085-hq.mp3",
+    "page": "https://freesound.org/s/203976/"
+   }
+  ]
+ },
+ {
+  "jogo": "deserto",
+  "key": "level_up",
+  "desc": "Subir de nível",
+  "opts": [
+   {
+    "id": "253177",
+    "name": "Retro \"Accomplished\" SFX",
+    "mp3": "https://cdn.freesound.org/previews/253/253177_4404552-hq.mp3",
+    "page": "https://freesound.org/s/253177/"
+   },
+   {
+    "id": "368651",
+    "name": "Game Powerup",
+    "mp3": "https://cdn.freesound.org/previews/368/368651_6512973-hq.mp3",
+    "page": "https://freesound.org/s/368651/"
+   },
+   {
+    "id": "442943",
+    "name": "Level Up",
+    "mp3": "https://cdn.freesound.org/previews/442/442943_71257-hq.mp3",
+    "page": "https://freesound.org/s/442943/"
+   },
+   {
+    "id": "609335",
+    "name": "LevelUp.wav",
+    "mp3": "https://cdn.freesound.org/previews/609/609335_2770604-hq.mp3",
+    "page": "https://freesound.org/s/609335/"
+   },
+   {
+    "id": "266100",
+    "name": "level up.wav",
+    "mp3": "https://cdn.freesound.org/previews/266/266100_4997689-hq.mp3",
+    "page": "https://freesound.org/s/266100/"
+   }
+  ]
+ }
+]
