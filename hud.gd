@@ -8,10 +8,6 @@ var _gold_label:  Label
 var _lives_label: Label
 var _wave_label:  Label
 var _total_waves := 3
-var _towers_label: Label
-var _tower_count: Callable   ## devolve o nº de torres construídas
-var _tower_max := 4
-var _shown_towers := -1
 
 var sword_power: Control   ## sword_power.gd
 
@@ -41,8 +37,6 @@ func _build_ui() -> void:
 	hbox.add_child(_lives_label)
 	_wave_label = _make_label(Styles.ICE)
 	hbox.add_child(_wave_label)
-	_towers_label = _make_label(Styles.SNOW)
-	hbox.add_child(_towers_label)
 	_wave_label.text = "Onda: 1/%d" % _total_waves
 
 	## Poder: espada de fogo do Jon (canto inferior direito), carrega matando inimigos
@@ -64,20 +58,6 @@ func _on_gold_changed(value: int) -> void:
 func set_total_waves(n: int) -> void:
 	_total_waves = n
 	_wave_label.text = "Onda: 1/%d" % n
-
-## Contador "Torres: N/4" (atualiza sozinho: construir, vender e o dragão mudam o número).
-func set_tower_source(count: Callable, max_towers: int) -> void:
-	_tower_count = count
-	_tower_max = max_towers
-
-func _process(_delta: float) -> void:
-	if not _tower_count.is_valid():
-		return
-	var n: int = _tower_count.call()
-	if n != _shown_towers:
-		_shown_towers = n
-		_towers_label.text = "Torres: %d/%d" % [n, _tower_max]
-		_towers_label.add_theme_color_override("font_color", Styles.GOLD if n >= _tower_max else Styles.SNOW)
 
 func set_wave(n: int) -> void:
 	_wave_label.text = "Onda: %d/%d" % [maxi(n, 1), _total_waves]

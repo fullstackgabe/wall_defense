@@ -50,7 +50,6 @@ func _ready() -> void:
 	var hud = _Hud.new()
 	add_child(hud)
 	hud.set_total_waves(_wave_manager.total_waves())
-	hud.set_tower_source(_map.tower_count, _tower_menu.MAX_TOWERS)
 	_wave_manager.wave_changed.connect(hud.set_wave)
 	## espada de fogo: carrega com as mortes, ativa por um tempo ao clicar
 	_hud = hud   ## a espada de fogo só carrega com golpes do Jon (ligado em _spawn_jon_snow)
@@ -141,8 +140,6 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 			GameState.add_gold(_tower_menu.sell_value(t.tower_type))
 			pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("coin")
 			t.queue_free()
-		return
-	if _map.tower_count() >= _tower_menu.MAX_TOWERS:
 		return
 	var script = TOWER_SCRIPTS.get(tower_type)
 	if script and GameState.spend_gold(_tower_menu.get_cost(tower_type)):

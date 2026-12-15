@@ -86,7 +86,7 @@ const PATIO_ROW_Y  := 692.0 + PATIO_INSET          ## 740
 ## 8 slots em lugares estratégicos (pedido do usuário, 01/12/2026: "4 em cima e 4 embaixo").
 ## Muralha: 2 perto do portão (todos passam por ali) + 2 mais para fora (alcançam as estradas
 ## da floresta). Pátio: 2 colados na estrada do meio (barricada e Night King) + 2 nas pontas
-## (saída do pátio, última defesa). Limite de torres: tower_menu.MAX_TOWERS.
+## (saída do pátio, última defesa). Sem limite de torres: dá para ocupar todos.
 const _PAD_POS: Array[Vector2] = [
 	Vector2(SLOT_X_LEFT + SLOT_STEP,        WALL_ROW_Y),  Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
 	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y),  Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, WALL_ROW_Y),
@@ -220,7 +220,7 @@ func _create_barricade() -> void:
 	b.position = BARRICADE_POS
 	add_child(b)
 
-## Torres construídas agora (o limite é main.MAX_TOWERS).
+## Torres construídas agora.
 func tower_count() -> int:
 	return _pads.filter(func(p): return not p.is_free()).size()
 

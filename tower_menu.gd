@@ -26,9 +26,6 @@ const TOWER_DEFS := [
 	 "script": "res://dragonglass_tower.gd"},
 ]
 
-## Limite de torres ao mesmo tempo (pedido do usuário: muitos slots, no máximo 4 torres).
-const MAX_TOWERS := 6   ## 4 → 6 (pedido do usuário)
-
 const SELL_REFUND := 0.5   ## vender devolve metade do preço (usuário)
 
 const RING_R   := 78.0     ## raio do anel (em px de tela)
@@ -214,17 +211,10 @@ func _on_gold_changed(_value: int) -> void:
 	if visible:
 		_refresh_buttons()
 
-func _at_limit() -> bool:
-	return _current_pad != null and _current_pad.get_parent().has_method("tower_count") \
-		and _current_pad.get_parent().tower_count() >= MAX_TOWERS
-
 func _refresh_buttons() -> void:
-	var full := _at_limit()
-	_title.visible = full or (_current_pad != null and not _current_pad.is_free())
-	if full and _current_pad.is_free():
-		_title.text = "Máximo de %d torres" % MAX_TOWERS
+	_title.visible = _current_pad != null and not _current_pad.is_free()
 	for b in _buttons:
-		var can: bool = GameState.gold >= b[1].cost and not full
+		var can: bool = GameState.gold >= b[1].cost
 		b[0].disabled = not can
 		b[0].modulate = Color.WHITE if can else Color(0.75, 0.75, 0.8)
 		b[2].modulate = Color.WHITE if can else Color(0.7, 0.7, 0.7)
