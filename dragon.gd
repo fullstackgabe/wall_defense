@@ -41,7 +41,7 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE * SCALE
 	add_child(_sprite)
 	_build_breath()
-	position = Vector2(-300.0, FLY_Y)
+	position = Vector2(-300.0 - _side(), FLY_Y)
 	Sfx.play("dragon_roar", -2.0, 0.0)   ## rugido ao entrar (usuário 14/12)   ## Freesound CC0, escolha do usuário 15/12
 
 ## pads: os slots do mapa. Escolhe até TARGETS torres e as ordena pela ordem de passagem.
@@ -77,11 +77,15 @@ func _process(delta: float) -> void:
 			for fx in [_hit_frost, _hit_smoke]:
 				if fx.is_inside_tree():
 					fx.global_position = _burning[1].global_position + Vector2(0, -50)
-	if position.x > 1600.0 + 450.0:
+	if position.x > 1600.0 + 450.0 + _side():
 		gone.emit()
 		_hit_frost.queue_free()
 		_hit_smoke.queue_free()
 		queue_free()
+
+## Quanto a tela mostra além de cada lado do mapa (0 em 16:9): ele entra e sai fora da vista.
+func _side() -> float:
+	return maxf(0.0, (get_viewport_rect().size.x * 896.0 / 720.0 - 1600.0) / 2.0)
 
 func _mouth_global() -> Vector2:
 	return global_position + MOUTH * SCALE

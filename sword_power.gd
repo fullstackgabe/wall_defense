@@ -35,7 +35,12 @@ func _ready() -> void:
 	var sz := Vector2(_isz.y, _isz.x) + PAD * 2.0
 	size = sz
 	custom_minimum_size = sz
-	position = Vector2(1280 - sz.x - 12, 12)   ## mesma linha do painel de ouro/vidas
+	## mesma linha do painel de ouro/vidas, preso ao canto direito em qualquer largura de tela
+	set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	offset_left = -sz.x - 12.0
+	offset_right = -12.0
+	offset_top = 12.0
+	offset_bottom = 12.0 + sz.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_fire = _make_fire(60, 0.32, 0.22, 0.42,
 		[Color(1.0, 0.8, 0.3, 0.95), Color(1.0, 0.4, 0.05, 0.75), Color(0.5, 0.08, 0.0, 0.0)])
@@ -80,17 +85,11 @@ func charge() -> float:
 func is_ready() -> bool:
 	return not _active and _fuel > 0.0
 
-func is_active() -> bool:
-	return _active
-
 func add_kill(amount: int = 1) -> void:
 	if _active:
 		return   ## enquanto queima não carrega
 	## 30 golpes enchem tudo (matar um caveirão manda 30 = enche de uma vez)
 	_fuel = minf(_fuel + float(amount) * FIRE_HITS / KILLS_TO_CHARGE, FIRE_HITS)
-
-func end_wave() -> void:
-	pass   ## o poder não termina mais com a onda (gasta com o tempo)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

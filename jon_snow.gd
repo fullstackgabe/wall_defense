@@ -35,11 +35,9 @@ const _SoftFire = preload("res://soft_fire.gd")
 const MAX_HP        := 260.0  ## 200 → 300 → 250 → 280 → 260
 const REGEN_DELAY   := 4.0       ## s sem LEVAR dano para começar a recuperar vida (andando, parado ou batendo)
 const REGEN_RATE    := 0.03      ## fração da vida máxima por segundo fora de combate (era 0,04)
-const SEL_COLOR     := Color(0.3, 0.8, 1.0, 0.55)
 const WAYPOINT_DIST := 6.0
 
 var hp: float              = MAX_HP
-var _selected: bool        = false
 var _locked_target: Node2D = null
 var _since_combat := 0.0          ## s desde o último dano recebido
 var _anim
@@ -402,7 +400,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	## Exceções: menu de torre aberto, clique num slot/torre (abre o menu) e muralha sólida.
 	if _click_is_for_ui(click):
 		return
-	_set_destination(click)
+	## fora do mapa (laterais de tela larga): vai até a beirada
+	_set_destination(click.clamp(Vector2(20, 0), Vector2(1580, 896)))
 	get_viewport().set_input_as_handled()
 
 func _click_is_for_ui(click: Vector2) -> bool:
@@ -420,10 +419,3 @@ func _click_is_for_ui(click: Vector2) -> bool:
 	if map.has_method("_on_solid_wall") and map._on_solid_wall(click):
 		return true
 	return false
-
-# ---------------------------------------------------------------------------
-# Draw: selection ring (a barra de vida é o HpBar)
-
-func _draw() -> void:
-	if _selected:
-		draw_circle(Vector2.ZERO, 24.0, SEL_COLOR)

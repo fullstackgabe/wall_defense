@@ -21,7 +21,6 @@ func _init() -> void:
 	icon_path    = "res://characters/wildfire_tower/icon.png"
 
 var _flame_pos := Vector2.ZERO
-var _flame_sprite: Node2D
 
 func _process(delta: float) -> void:
 	super._process(delta)

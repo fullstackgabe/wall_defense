@@ -92,7 +92,6 @@ func _process(delta: float) -> void:
 func _start_wave(n: int) -> void:
 	wave = n
 	wave_changed.emit(wave)
-	pass   ## sem trompa de onda (usuário 14/12)
 	var w: Dictionary = WAVES[wave - 1]
 	if w.kind == "boss":
 		var d = _Dragon.new()
@@ -108,15 +107,12 @@ func _spawn_boss() -> void:
 		return
 	_boss_spawned = true
 	_boss = _spawn_one(_NightKing, "C")
-	pass  ## som removido (usuário 14/12): Sfx.play("boss_roar", 0.0, 0.0)
 	_boss.died.connect(func(_e, _r):
 		_finished = true
 		victory.emit())
 
 func _spawn_one(kind, lane: String):
 	var enemy = kind.new()
-	if kind == _Giant:
-		pass  ## som removido (usuário 14/12): Sfx.play("giant_stomp", 0.0, 0.0)
 	_spawn_parent.add_child(enemy)
 	enemy.start_path(_map.get_full_path(lane))
 	enemy.died.connect(_on_enemy_died)
@@ -129,17 +125,3 @@ func _on_enemy_died(_enemy, reward: int) -> void:
 
 func _on_enemy_escaped(_enemy, damage: int) -> void:
 	GameState.lose_lives(damage)
-
-
-## ATALHO DE TESTE: pula direto para a onda n (limpa os inimigos da onda atual).
-func debug_jump(n: int) -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(e):
-			e.queue_free()
-	_giant = null
-	_boss = null
-	_boss_spawned = false
-	_finished = false
-	_sends_left = 0
-	_break = 0.0
-	_start_wave(clampi(n, 1, WAVES.size()))

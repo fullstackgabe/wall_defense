@@ -10,16 +10,12 @@ const ROWS      := 22      ## 880 px
 
 # ---------------------------------------------------------------------------
 # Zonas (linhas)
-const FOREST_ROW_START := 0
-const FOREST_ROW_END   := 10   ## Floresta Assombrada (spawn inimigos)
 const WALL_ROW_START   := 10
 const WALL_ROW_END     := 13   ## Muralha de Gelo
 ## a arte da muralha (e da guarita) desce até ~y 560, um pouco abaixo da linha 13:
 ## a colisão e o bloqueio de clique vão até aqui (o Jon atravessava a parte de baixo)
 const WALL_SOLID_BOTTOM := 560.0
 const GATEHOUSE_BOTTOM := 576.0   ## base da peça da guarita (map_fg.json: x 720–880, base 576)
-const CASTLE_ROW_START := 13
-const CASTLE_ROW_END   := 22   ## Castle Black (torres/herói)
 
 const GATE_COL   := 18          ## Coluna inicial do buraco na muralha (cols 14-17, centro em x=640)
 ## Vão de verdade do portão (o arco escuro na arte); o resto das 4 colunas é a guarita de pedra.
@@ -29,8 +25,7 @@ const GATE_WIDTH := 4           ## Largura do buraco em tiles
 
 # ---------------------------------------------------------------------------
 # Background
-## Fundo ilustrado estilo Kingdom Rush (PixelLab, 320×180, desenhado ×4). Sem ele,
-## o mapa cai nos tiles de `tiles/` e, sem esses, no fallback desenhado.
+## Fundo ilustrado (PixelLab, 400×224, desenhado ×4).
 const BG_PATH := "res://backgrounds/map_bg.png"
 ## Camada de frente (árvores + portão) recortada do fundo por `tools/build_occluders.py`.
 ## Cada recorte é um Sprite2D com y-sort: o personagem passa por trás da copa e por
@@ -40,15 +35,6 @@ const FG_JSON_PATH := "res://backgrounds/map_fg.json"
 ## Os personagens ficam no pé (SpriteAnimator.feet_offset), então a base de cada
 ## recorte entra no y-sort sem deslocamento.
 const FG_SORT_OFFSET := 0.0
-
-# Paleta de fallback
-const C_FOREST  := Color(0.07, 0.14, 0.06)   ## verde-escuro
-const C_TREE    := Color(0.05, 0.10, 0.04)   ## árvores
-const C_WALL    := Color(0.72, 0.84, 0.95)   ## gelo claro
-const C_WALL_DK := Color(0.55, 0.70, 0.85)   ## sombra da muralha
-const C_GATE    := Color(0.25, 0.38, 0.55)   ## portão azul escuro
-const C_CASTLE  := Color(0.24, 0.26, 0.30)   ## pedra castle black
-const C_STONE   := Color(0.18, 0.20, 0.23)   ## pedra mais escura
 
 # ---------------------------------------------------------------------------
 # Caminhos (células → convertidas para world em _ready)
@@ -100,8 +86,6 @@ var path_a: Array = []
 var path_b: Array = []
 
 var _pads: Array = []    ## Array[TowerSlot]
-var _has_bg := false
-var _tile_grid: Array = []   ## Texture2D por célula [row][col] (vazio = sem tiles → fallback)
 
 signal pad_clicked(pad)
 
@@ -113,7 +97,6 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_load_background()
 	_build_foreground()
-	_build_tile_grid()
 	_build_wall_collision()
 	_create_pads()
 	_create_barricade()
@@ -220,10 +203,6 @@ func _create_barricade() -> void:
 	b.position = BARRICADE_POS
 	add_child(b)
 
-## Torres construídas agora.
-func tower_count() -> int:
-	return _pads.filter(func(p): return not p.is_free()).size()
-
 func get_pads() -> Array:
 	return _pads
 
@@ -244,8 +223,6 @@ func world_to_cell(pos: Vector2) -> Vector2i:
 # Background
 
 func _load_background() -> void:
-	if not ResourceLoader.exists(BG_PATH):
-		return
 	var tex: Texture2D = load(BG_PATH)
 	var bg  := Sprite2D.new()
 	bg.texture        = tex
@@ -254,11 +231,47 @@ func _load_background() -> void:
 	bg.scale = Vector2.ONE * float(COLS * TILE_SIZE) / tex.get_width()   # escala inteira (×4), sem distorcer
 	add_child(bg)
 	move_child(bg, 0)
-	_has_bg = true
+	_build_outside(tex, bg.scale.x)
+
+## Tela mais larga (celular) ou mais alta (tablet) que 16:9: o cenário continua em volta do mapa,
+## escurecido para mostrar que ali não se joga. Em 16:9 fica tudo fora da tela.
+const OUTSIDE_SHADE := Color(0.02, 0.04, 0.09, 0.62)
+const TOP_ROWS    := 64.0    ## linhas do fundo (px da arte) só com árvores e estradas verticais
+const BOTTOM_ROWS := 40.0    ## idem no pátio
+
+func _build_outside(tex: Texture2D, k: float) -> void:
+	var map_size := tex.get_size() * k
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	for gx in [-1, 1]:   ## lados: espelhado, emenda certinho na muralha e nas estradas
+		_outside_piece(tex, k, Rect2(0, 0, tw, th), Vector2(gx * map_size.x, 0)).flip_h = true
+	for i in [1, 2, 3]:  ## em cima e embaixo: repete a faixa da borda (espelhado deixaria as árvores de ponta-cabeça)
+		_outside_piece(tex, k, Rect2(0, 0, tw, TOP_ROWS), Vector2(0, -i * TOP_ROWS * k))
+		_outside_piece(tex, k, Rect2(0, th - BOTTOM_ROWS, tw, BOTTOM_ROWS), Vector2(0, map_size.y + (i - 1) * BOTTOM_ROWS * k))
+	## por cima dos bonecos (que entram e saem pela borda), abaixo do dragão e do menu de torre
+	var w := map_size.x
+	var h := map_size.y
+	for r in [Rect2(-w, -h, w, h * 3.0), Rect2(w, -h, w, h * 3.0), Rect2(0, -h, w, h), Rect2(0, h, w, h)]:
+		var shade := Polygon2D.new()
+		shade.color   = OUTSIDE_SHADE
+		shade.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+		shade.z_index = 100
+		add_child(shade)
+
+func _outside_piece(tex: Texture2D, k: float, region: Rect2, pos: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture        = tex
+	s.centered       = false
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.region_enabled = true
+	s.region_rect    = region
+	s.scale          = Vector2.ONE * k
+	s.position       = pos
+	s.z_index        = -1
+	add_child(s)
+	return s
 
 func _build_foreground() -> void:
-	if not _has_bg or not ResourceLoader.exists(FG_PATH) or not FileAccess.file_exists(FG_JSON_PATH):
-		return
 	var atlas: Texture2D = load(FG_PATH)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FG_JSON_PATH))
 	var k := float(COLS * TILE_SIZE) / float(data["source_size"][0])   # mesma escala do fundo (×4)
@@ -277,138 +290,6 @@ func _build_foreground() -> void:
 		spr.position       = Vector2(float(piece["pos"][0]) * k, float(piece["pos"][1]) * k - holder.position.y)
 		holder.add_child(spr)
 		add_child(holder)
-
-func _draw() -> void:
-	if _has_bg:
-		return
-	if not _tile_grid.is_empty():
-		_draw_tiles()
-	else:
-		_draw_fallback()
-
-# ---------------------------------------------------------------------------
-# Tiles (PixelLab, 40×40 = 1 célula). Cada célula recebe um tile da sua zona;
-# as células dos caminhos A/B viram trilha. Sorteio com seed fixa (mapa sempre igual).
-
-const TILE_DIR := "res://tiles/"
-const TILE_SEED := 1337
-
-func _tile(name: String) -> Texture2D:
-	var path := TILE_DIR + name + ".png"
-	return load(path) if ResourceLoader.exists(path) else null
-
-func _build_tile_grid() -> void:
-	var t := {}
-	for n in ["forest_0", "forest_1", "forest_2", "forest_3", "forest_4", "forest_pine", "forest_path",
-			"ice_brick", "ice_wall", "ice_cracked", "gate",
-			"stone_brick", "stone_snow", "stone_snow_2", "castle_path", "castle_path_2"]:
-		t[n] = _tile(n)
-		if t[n] == null:
-			return   # falta algum tile → fica no fallback desenhado
-	var path_cells := _path_cell_set()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = TILE_SEED
-	var forest := ["forest_0", "forest_1", "forest_2", "forest_3", "forest_4"]
-	_tile_grid.clear()
-	for row in ROWS:
-		var line := []
-		for col in COLS:
-			var on_path := path_cells.has(Vector2i(col, row))
-			var in_gate := col >= GATE_COL and col < GATE_COL + GATE_WIDTH
-			var name: String
-			var r := rng.randf()
-			if row < WALL_ROW_START:
-				if on_path:                 name = "forest_path"
-				elif r < 0.06:              name = "forest_pine"
-				elif r < 0.16:              name = "forest_3"   # detalhe: raízes
-				else:                       name = "forest_1"   # chão principal da floresta
-			elif row < WALL_ROW_END:
-				if in_gate:                 name = "gate"
-				elif r < 0.08:              name = "ice_cracked"
-				else:                       name = "ice_brick"
-			else:
-				if on_path:                 name = "castle_path"
-				elif row == CASTLE_ROW_START: name = "stone_brick"
-				elif r < 0.12:              name = "stone_snow_2"
-				else:                       name = "stone_snow"
-			line.append(t[name])
-		_tile_grid.append(line)
-
-## Células por onde passam os caminhos A e B (segmentos retos entre waypoints).
-func _path_cell_set() -> Dictionary:
-	var cells := {}
-	for path in [_PATH_A_CELLS, _PATH_B_CELLS]:
-		for i in range(path.size() - 1):
-			var a: Vector2i = path[i]
-			var b: Vector2i = path[i + 1]
-			var step := Vector2i(signi(b.x - a.x), signi(b.y - a.y))
-			var c := a
-			while true:
-				if c.y < ROWS: cells[c] = true
-				if c == b: break
-				c += step
-	return cells
-
-## Os tiles vêm com contorno preto de 1–2 px; desenha só o miolo esticado para a
-## célula, senão o mapa vira uma grade.
-const TILE_INSET := 2
-
-func _draw_tiles() -> void:
-	for row in _tile_grid.size():
-		for col in _tile_grid[row].size():
-			var tex: Texture2D = _tile_grid[row][col]
-			var src := Rect2(TILE_INSET, TILE_INSET, tex.get_width() - TILE_INSET * 2, tex.get_height() - TILE_INSET * 2)
-			draw_texture_rect_region(tex, Rect2(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE), src)
-
-func _draw_fallback() -> void:
-	var W  := float(COLS * TILE_SIZE)
-	var fy := float(FOREST_ROW_START * TILE_SIZE)
-	var fh := float((FOREST_ROW_END - FOREST_ROW_START) * TILE_SIZE)
-	var wy := float(WALL_ROW_START * TILE_SIZE)
-	var wh := float((WALL_ROW_END - WALL_ROW_START) * TILE_SIZE)
-	var cy := float(CASTLE_ROW_START * TILE_SIZE)
-	var ch := float((CASTLE_ROW_END - CASTLE_ROW_START) * TILE_SIZE)
-	var gx := float(GATE_COL * TILE_SIZE)
-
-	## Floresta
-	draw_rect(Rect2(0, fy, W, fh), C_FOREST)
-	_draw_trees()
-
-	var gate_px := float(GATE_COL * TILE_SIZE)
-	var gate_w  := float(GATE_WIDTH * TILE_SIZE)
-
-	## Muralha de Gelo
-	draw_rect(Rect2(0,              wy, gate_px,             wh), C_WALL)
-	draw_rect(Rect2(0,              wy, gate_px,             4),  C_WALL_DK)
-	draw_rect(Rect2(gate_px + gate_w, wy, W - gate_px - gate_w, wh), C_WALL)
-	draw_rect(Rect2(gate_px + gate_w, wy, W - gate_px - gate_w, 4),  C_WALL_DK)
-
-	## Buraco na muralha (azul escuro, 3 tiles)
-	draw_rect(Rect2(gate_px, wy, gate_w, wh), C_GATE)
-
-	## Castle Black
-	draw_rect(Rect2(0, cy, W, ch), C_CASTLE)
-	_draw_stone_tiles(cy, ch)
-
-func _draw_trees() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42
-	for _i in range(28):
-		var tx := rng.randf_range(0, float(COLS * TILE_SIZE))
-		var ty := rng.randf_range(float(FOREST_ROW_START * TILE_SIZE),
-								  float(FOREST_ROW_END   * TILE_SIZE))
-		var r  := rng.randf_range(6.0, 14.0)
-		draw_circle(Vector2(tx, ty), r, C_TREE)
-
-func _draw_stone_tiles(cy: float, ch: float) -> void:
-	## Grade de pedras no castle
-	var step := float(TILE_SIZE)
-	for col in range(COLS):
-		for row in range(int(ch / step)):
-			if (col + row) % 5 == 0:
-				var rx := col * step
-				var ry := cy + row * step
-				draw_rect(Rect2(rx + 2, ry + 2, step - 4, step - 4), C_STONE)
 
 # ---------------------------------------------------------------------------
 # Colisão da muralha

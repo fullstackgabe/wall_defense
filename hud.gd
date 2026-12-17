@@ -42,6 +42,7 @@ func _build_ui() -> void:
 	## Poder: espada de fogo do Jon (canto inferior direito), carrega matando inimigos
 	sword_power = preload("res://sword_power.gd").new()
 	add_child(sword_power)
+	add_child(preload("res://pause_button.gd").new())   ## pausa / sair para o menu
 
 func _make_label(color: Color) -> Label:
 	var lbl := Label.new()

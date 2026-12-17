@@ -13,9 +13,7 @@ const ZONE_TIME  := 4.0
 const SLOW_MULT  := 0.45
 const BURN_DPS   := 6.0
 const BURN_TIME  := 4.0   ## continua queimando depois que o inimigo sai do alcance (o lobo foge, mas queima)
-const GREEN      := Color(0.45, 1.0, 0.25)
 const _SoftFire = preload("res://soft_fire.gd")
-const _DoomFire = preload("res://doom_fire.gd")
 const _GreenFlame = preload("res://green_flame.gd")
 
 var _ball: Sprite2D

@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Autoload `OrientationHint`: no celular em pé (janela mais alta que larga), cobre a tela com
 ## "Gire o aparelho" e pausa; deitou, some e despausa. O jogo é 1280×720 (stretch canvas_items,
-## aspect keep), então em pé ficaria minúsculo. No PC nunca aparece.
+## aspect expand), então em pé ficaria minúsculo. No PC nunca aparece.
 
 var _overlay: ColorRect
 var _paused_by_me := false

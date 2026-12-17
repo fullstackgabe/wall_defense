@@ -127,9 +127,6 @@ func _update_frame() -> void:
 		return
 	_sprite.texture = frames[_frame % frames.size()]
 
-func get_sprite() -> Sprite2D:
-	return _sprite
-
 ## Falls back to nearest cardinal when diagonal is missing.
 func _frames_for_dir(pool: Dictionary, dir: String) -> Array:
 	if pool.has(dir):

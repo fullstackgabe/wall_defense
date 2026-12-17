@@ -30,3 +30,20 @@ static func gold_button(btn: Button, normal: Color, hover: Color) -> void:
 	btn.add_theme_stylebox_override("normal", flat(normal, 6))
 	btn.add_theme_stylebox_override("hover",  flat(hover,  6))
 	btn.add_theme_color_override("font_color", NIGHT)
+
+## Telas desenhadas em 1280×720 ficam centralizadas quando a janela é mais larga/alta (aspect expand);
+## `bg` (fundo escuro) estica até as bordas. `center_y` false = mantém a altura (botões do topo).
+static func fit_canvas(canvas: CanvasLayer, bg: Control = null, center_y := true) -> void:
+	var vp := canvas.get_viewport()
+	var fit := func() -> void:
+		var view := vp.get_visible_rect().size
+		var off := ((view - Vector2(1280, 720)) / 2.0).round()
+		if not center_y:
+			off.y = 0.0
+		canvas.offset = off
+		if bg:
+			bg.position = -off
+			bg.size = view
+	vp.size_changed.connect(fit)
+	canvas.tree_exiting.connect(func() -> void: vp.size_changed.disconnect(fit))
+	fit.call()

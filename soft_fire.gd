@@ -29,10 +29,6 @@ static func soft_tex() -> Texture2D:
 		_tex = t
 	return _tex
 
-func set_emitting(on: bool) -> void:
-	for p in _parts:
-		p.emitting = on
-
 func _ready() -> void:
 	var life := 0.6
 	## corpo da chama

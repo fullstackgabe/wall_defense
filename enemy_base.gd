@@ -12,7 +12,6 @@ var lives_damage: int   = 1
 var gold_reward: int    = 10
 var char_folder: String = "night_king"
 var sprite_px: float     = 80.0   ## tamanho do canvas do sprite no mundo (o personagem ocupa ~70%)
-var is_immune: bool     = false   ## immune to normal projectiles (Night King)
 var melee_damage: float = 25.0     ## dano por golpe no herói (definido no _setup de cada inimigo)
 var attack_frame_time: float = 0.28  ## tempo de cada quadro do ataque (1 golpe por ciclo)
 var attack_hit_frame: int = 2        ## quadro do impacto
@@ -84,7 +83,6 @@ func _tick_status(delta: float) -> void:
 var _burn_fx: Sprite2D = null
 
 const MELEE_RANGE  := 64.0   ## era 52; personagens ficaram 1,4× maiores (01/12/2026)
-const MELEE_RATE   := 1.0
 
 var _follower
 var _anim
@@ -226,10 +224,8 @@ var tower_resist := 1.0
 var crystal_resist := 1.0
 var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (caveirão sente mais que das outras torres)
 
-var _hurt_ms := -100000
 var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
 var die_sound := "enemy_die"   ## esqueleto: pescoço quebrando (Freesound 144159); lobo: "wolf_die"
-var hurt_sound := ""   ## bichos sem som de dano; cada torre tem som de disparo + acerto (usuário 14/12)   ## vazio = sem som ao levar dano (usuário 14/12: o golpe do Jon já tem som de espada); lobo usa "wolf_hurt"   ## som de levar dano; o lobo usa "wolf_hurt" (ganido)
 
 func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 	if hp <= 0.0:
@@ -240,14 +236,6 @@ func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 		amount *= tower_resist if resist < 0.0 else resist
 	hp -= amount
 	queue_redraw()
-	## som de dano de QUALQUER fonte (Jon, flecha, fogo, raio) — usuário 14/12: "o inimigo levando
-	## dano não tem som, só quando morre". Por inimigo no máx. 1 a cada 0,3 s; ticks pequenos
-	## (queimadura/choque por quadro) não tocam.
-	if hp > 0.0 and amount >= 1.0 and hurt_sound != "":
-		var now := Time.get_ticks_msec()
-		if now - _hurt_ms >= 200:
-			_hurt_ms = now
-			Sfx.play(hurt_sound, -2.0, 0.12)   ## mais alto (usuário 14/12: "falta som dos inimigos levando dano")
 	if hp <= 0.0:
 		Sfx.play(die_sound, -6.0, 0.1)
 		if bone_death and _anim and _anim._sprite and get_parent():
@@ -273,17 +261,6 @@ static func _vec_to_dir(v: Vector2) -> String:
 	if absf(v.x) >= absf(v.y):
 		return "east" if v.x >= 0.0 else "west"
 	return "south" if v.y >= 0.0 else "north"
-
-static func _vec_to_dir8(v: Vector2) -> String:
-	var deg := fmod(rad_to_deg(v.angle()) + 360.0, 360.0)
-	if   deg < 22.5  or deg >= 337.5: return "east"
-	elif deg < 67.5:                   return "south-east"
-	elif deg < 112.5:                  return "south"
-	elif deg < 157.5:                  return "south-west"
-	elif deg < 202.5:                  return "west"
-	elif deg < 247.5:                  return "north-west"
-	elif deg < 292.5:                  return "north"
-	else:                              return "north-east"
 
 ## Meio do corpo (o nó fica no pé): é para onde as flechas miram.
 func body_center() -> Vector2:

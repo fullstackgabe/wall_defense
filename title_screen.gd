@@ -6,7 +6,6 @@ extends Node2D
 ## pulsando, neve caindo em 2 profundidades, névoa, corvos de vez em quando.
 
 const BG_SCALE := 3.6
-const VIEW_W   := 1280.0 / BG_SCALE
 ## [arquivo, velocidade em px da arte por segundo]
 const LAYERS := [
 	["title_sky", 0.0],
@@ -18,6 +17,10 @@ const LAYERS := [
 	["title_ground", 12.0],
 ]
 
+var _bg: Node2D              # tudo que é cenário; cresce com a tela (_fit)
+var _w := 1280.0             # largura do cenário, com a altura sempre valendo 720
+var _snow: Array = []
+var _fog: TextureRect
 var _layers: Array = []      # [Sprite2D, velocidade]
 var _aurora: Sprite2D
 var _stars: Node2D
@@ -33,13 +36,39 @@ var _t := 0.0
 func _ready() -> void:
 	get_tree().paused = false
 	Sfx.play_music("music_title")   ## "Night of the Streets [Horror/Suspense]" (OpenGameArt, CC0), escolha do usuário 14/12
+	_bg = Node2D.new()
+	add_child(_bg)
 	_add_background()
 	_add_stars()
 	_add_snow(140, 1.0, Vector2(1.0, 2.0), 60.0, 0.55)    # neve ao longe: pequena e lenta
 	_add_crows()
 	_add_fog()
 	_add_snow(60, 2.4, Vector2(2.0, 3.5), 120.0, 0.9)     # neve perto: maior e rápida
+	_fit()
+	get_viewport().size_changed.connect(_fit)
 	_add_ui()
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_fit)
+
+## Preenche a tela toda (aspect expand): mais larga mostra mais cenário; mais alta amplia.
+func _fit() -> void:
+	var view := get_viewport_rect().size
+	var k := view.y / 720.0
+	_w = view.x / k
+	_bg.scale = Vector2(k, k)
+	for l in _layers:
+		var s: Sprite2D = l[0]
+		if float(l[1]) == 0.0:   ## céu parado: amplia em vez de repetir (senão aparecem duas luas)
+			var sk := maxf(BG_SCALE, _w / s.texture.get_width())
+			s.scale = Vector2(sk, sk)
+			s.region_rect.size.x = s.texture.get_width()
+		else:
+			s.region_rect.size.x = ceilf(_w / BG_SCALE) + 1.0
+	for p in _snow:
+		p.emission_rect_extents = Vector2(_w / 2.0 + 120.0, 4)
+		p.position = Vector2(_w / 2.0 - 80.0, -10)
+	_fog.size.x = _w
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -60,7 +89,7 @@ func _update_meteor(delta: float) -> void:
 	_meteor_cd -= delta
 	if _meteor.is_empty() and _meteor_cd <= 0.0:
 		_meteor_cd = randf_range(6.0, 12.0)
-		_meteor = {"pos": Vector2(randf_range(200, 1200), randf_range(20, 120)), "vel": Vector2(-520, 190), "life": 0.9}
+		_meteor = {"pos": Vector2(randf_range(200, _w - 80.0), randf_range(20, 120)), "vel": Vector2(-520, 190), "life": 0.9}
 	if not _meteor.is_empty():
 		_meteor.pos += _meteor.vel * delta
 		_meteor.life -= delta
@@ -81,25 +110,25 @@ func _add_background() -> void:
 		s.scale          = Vector2(BG_SCALE, BG_SCALE)
 		s.centered       = false
 		s.region_enabled = true
-		s.region_rect    = Rect2(0, 0, ceilf(VIEW_W) + 1.0, tex.get_height())
-		add_child(s)
+		s.region_rect    = Rect2(0, 0, ceilf(1280.0 / BG_SCALE) + 1.0, tex.get_height())
+		_bg.add_child(s)
 		_layers.append([s, d[1]])
 		if d[0] == "title_aurora":
 			_aurora = s
 		if d[0] == "title_aurora":
 			_stars = Node2D.new()          ## estrelas que piscam ficam logo depois da aurora
-			add_child(_stars)
+			_bg.add_child(_stars)
 
 func _add_stars() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 7
-	for i in 40:
-		_star_pts.append([Vector2(r.randf_range(0, 1280), r.randf_range(0, 300)), r.randf() * TAU, r.randf_range(1.5, 4.0)])
+	for i in 40:   ## x de 0 a 1, vezes a largura da tela
+		_star_pts.append([Vector2(r.randf(), r.randf_range(0, 300)), r.randf() * TAU, r.randf_range(1.5, 4.0)])
 	_stars.draw.connect(func():
 		for s in _star_pts:
 			var a := 0.5 + 0.5 * sin(_t * float(s[2]) + float(s[1]))
 			if a > 0.3:
-				_stars.draw_rect(Rect2(s[0], Vector2(3.6, 3.6)), Color(0.85, 0.95, 1.0, a))
+				_stars.draw_rect(Rect2(s[0] * Vector2(_w, 1), Vector2(3.6, 3.6)), Color(0.85, 0.95, 1.0, a))
 		if not _meteor.is_empty():
 			var a2: float = clampf(_meteor.life / 0.9, 0.0, 1.0)
 			var p: Vector2 = _meteor.pos
@@ -114,8 +143,6 @@ func _add_snow(amount: int, size: float, speed_range: Vector2, speed: float, alp
 	p.lifetime = 720.0 / speed * 1.3
 	p.preprocess = p.lifetime
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(760, 4)
-	p.position = Vector2(560, -10)
 	p.direction = Vector2(-0.35, 1)
 	p.spread = 12.0
 	p.gravity = Vector2.ZERO
@@ -128,7 +155,8 @@ func _add_snow(amount: int, size: float, speed_range: Vector2, speed: float, alp
 	img.fill(Color.WHITE)
 	p.texture = ImageTexture.create_from_image(img)
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(p)
+	_bg.add_child(p)
+	_snow.append(p)
 
 func _add_fog() -> void:
 	var g := Gradient.new()
@@ -146,13 +174,14 @@ func _add_fog() -> void:
 	fog.position = Vector2(0, 470)
 	fog.size = Vector2(1280, 250)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fog)
+	_bg.add_child(fog)
+	_fog = fog
 
 # --- corvos: um bando pequeno cruza o céu de vez em quando --------------------------------
 
 func _add_crows() -> void:
 	_crows = Node2D.new()
-	add_child(_crows)
+	_bg.add_child(_crows)
 	_crows.draw.connect(func():
 		for c in _crow_list:
 			var p: Vector2 = c[0]
@@ -169,7 +198,7 @@ func _update_crows(delta: float) -> void:
 		_crow_cd = randf_range(9.0, 16.0)
 		var y := randf_range(110, 260)
 		for i in randi_range(3, 5):
-			_crow_list.append([Vector2(1330 + i * randf_range(28, 46), y + randf_range(-30, 30)),
+			_crow_list.append([Vector2(_w + 50 + i * randf_range(28, 46), y + randf_range(-30, 30)),
 				Vector2(-randf_range(95, 120), randf_range(-6, 6)), randf() * TAU])
 	for c in _crow_list:
 		c[0] += c[1] * delta
@@ -182,6 +211,8 @@ func _add_ui() -> void:
 	var ui := CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
+	_help = _build_help()
+	Styles.fit_canvas(ui, _help.get_child(0))
 
 	var title := Label.new()
 	title.text = "A ÚLTIMA MURALHA"
@@ -214,18 +245,15 @@ func _add_ui() -> void:
 
 	var play := _button("Jogar", Vector2(1280 / 2.0 - 110, 330))
 	play.pressed.connect(func():
-		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
 		GameState.reset()
 		get_tree().change_scene_to_file("res://main.tscn"))
 	ui.add_child(play)
 	var how := _button("Como jogar", Vector2(1280 / 2.0 - 110, 394))
 	how.pressed.connect(func():
-		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
 		_help.visible = true)
 	ui.add_child(how)
 	## sem foco automático (usuário 14/12): o botão só acende ao tocar/clicar
 
-	_help = _build_help()
 	ui.add_child(_help)
 
 func _button(text: String, pos: Vector2) -> Button:
@@ -239,10 +267,12 @@ func _button(text: String, pos: Vector2) -> Button:
 	return b
 
 func _build_help() -> Control:
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.8)
+	var dim := Control.new()
 	dim.size = Vector2(1280, 720)
 	dim.visible = false
+	var shade := ColorRect.new()   ## primeiro filho: `fit_canvas` estica até as bordas
+	shade.color = Color(0, 0, 0, 0.8)
+	dim.add_child(shade)
 	var txt := Label.new()
 	txt.text = "Toque nos círculos de pedra para construir torres.\n" \
 		+ "Toque no mapa para mover o herói até lá.\n" \
@@ -258,7 +288,6 @@ func _build_help() -> Control:
 	dim.add_child(txt)
 	var back := _button("Voltar", Vector2(1280 / 2.0 - 110, 560))
 	back.pressed.connect(func():
-		pass  ## sem som de menu/torre (usuário 14/12): Sfx.play("ui_click")
 		dim.visible = false)
 	dim.add_child(back)
 	return dim

@@ -2,10 +2,6 @@ class_name TowerSlot
 extends Area2D
 
 const TILE_SIZE  := 40
-const PAD_COLOR  := Color(1.0, 0.85, 0.30, 0.28)
-const PAD_HOV    := Color(1.0, 0.85, 0.30, 0.55)
-const PAD_BORDER := Color(1.0, 0.85, 0.30, 0.80)
-const PAD_SEL    := Color(0.3, 0.8, 1.0, 0.70)   ## Jon Snow selected highlight
 const PAD_STONE    := Color(0.56, 0.57, 0.6)
 const PAD_STONE_DK := Color(0.36, 0.37, 0.41)
 const PAD_HOV_RING := Color(1.0, 0.85, 0.30)

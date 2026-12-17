@@ -8,8 +8,6 @@ extends "res://archer_tower.gd"
 
 var mage_path := "res://characters/dragonglass_tower/mage.png"   ## mage_black.png = versão de capuz preto
 const CRYSTAL_PATH := "res://characters/dragonglass_tower/crystal_float.png"
-const RIM_Y0 := 30.0   ## faixa das ameias da frente no PNG do corpo (80×80)
-const RIM_Y1 := 36.0
 const SHOCK_DPS := 3.0     ## dano por segundo do choque
 const SHOCK_TIME := 2.5    ## s de choque depois do último toque do raio
 const DPS          := 9.0      ## dano por segundo do raio (antes: 18 a cada 2,2 s ≈ 8,2/s)
@@ -25,7 +23,6 @@ var _hands: Array = []
 var _beam_glow: Line2D
 var _beam: Line2D
 var _beam_t := 0.0
-var _zap_cd := 0.0   ## intervalo do som do raio (zap repete enquanto o raio está ligado)
 var _t := 0.0
 
 func _init() -> void:
