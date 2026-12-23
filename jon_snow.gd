@@ -30,7 +30,7 @@ const BODY_RADIUS   := 12.0
 const CHASE_RANGE   := 100.0     ## só vai atrás de inimigo a até 100 px (era 160; pedido do usuário)
 const ATTACK_DAMAGE := 15.0   ## 11 → 18 → 14 → 16 → 15 (equilíbrio 01/12/2026)
 const FIRE_SWORD_MULT  := 1.5   ## espada de fogo: dano × 1,5 em todos…
-const FIRE_SWORD_GIANT := 4.0   ## …e × 4 no caveirão (que é quase imune às torres)
+const FIRE_SWORD_GIANT := 4.0   ## …e × 4 no gigante (que é quase imune às torres)
 const _SoftFire = preload("res://soft_fire.gd")
 const MAX_HP        := 260.0  ## 200 → 300 → 250 → 280 → 260
 const REGEN_DELAY   := 4.0       ## s sem LEVAR dano para começar a recuperar vida (andando, parado ou batendo)
@@ -64,7 +64,9 @@ func _ready() -> void:
 	add_to_group("heroes")
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
-	_anim.setup("jon_snow", 123.0)   ## 80 ficava pequeno demais (pedido do usuário, 26/10/2026)
+	_anim.setup("jon_snow", 88.0)   ## PNG de 88 px a 1:1
+	_anim.attack_interval = 0.14   ## 8 quadros: mesmo ritmo de antes (4 × 0,28)
+	_anim.hit_frame = 4
 	_anim.attack_hit.connect(_on_attack_hit)
 	var bar := _HpBar.new(func(): return hp / MAX_HP, _anim.head_y - 8.0)
 	bar.color_full = Color(0.1, 0.7, 0.9)
@@ -214,7 +216,7 @@ func _detour_barricades(start: Vector2, path: Array) -> Array:
 		for b in get_tree().get_nodes_in_group("barricades"):
 			if not (is_instance_valid(b) and b.is_up()):
 				continue
-			var half: float = b._shadow_w * 0.46 + BODY_RADIUS + 8.0
+			var half: float = b.width * 0.46 + BODY_RADIUS + 8.0
 			var by: float = b.global_position.y - 6.0
 			var bx: float = b.global_position.x
 			if (prev.y - by) * (p.y - by) >= 0.0:
@@ -334,7 +336,7 @@ func _on_attack_hit() -> void:
 		_locked_target.take_damage(dmg, true)
 		## aço batendo; com o poder ativo, golpe com chama (usuário 14/12)
 		Sfx.play("sword_hit", -6.0, 0.08)   ## swoosh (Freesound 263595, CC0), com ou sem fogo
-		## carrega a espada de fogo: cada golpe do Jon soma 1; matar um caveirão enche tudo
+		## carrega a espada de fogo: cada golpe do Jon soma 1; matar um gigante enche tudo
 		var killed: bool = not is_instance_valid(_locked_target) or _locked_target.hp <= 0.0
 		hit_landed.emit(30 if (was_giant and killed) else 1)
 

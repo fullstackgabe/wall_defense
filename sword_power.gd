@@ -14,7 +14,7 @@ signal activated
 signal expired
 
 const KILLS_TO_CHARGE := 30
-const FIRE_HITS := 24         ## golpes em chamas por carga: 2 caveirões × 12 golpes (720 ÷ 60)
+const FIRE_HITS := 24         ## golpes em chamas por carga: 2 gigantes × 12 golpes (720 ÷ 60)
 const BLADE_TOP := 3.0         ## ponta da lâmina no PNG (px)
 const BLADE_BOTTOM := 96.0     ## onde a lâmina encontra a guarda (px)
 const BLADE_X := 14.0          ## eixo da lâmina no PNG
@@ -99,7 +99,7 @@ func is_ready() -> bool:
 func add_kill(amount: int = 1) -> void:
 	if _active:
 		return   ## enquanto queima não carrega
-	## 30 golpes enchem tudo (matar um caveirão manda 30 = enche de uma vez)
+	## 30 golpes enchem tudo (matar um gigante manda 30 = enche de uma vez)
 	_fuel = minf(_fuel + float(amount) * FIRE_HITS / KILLS_TO_CHARGE, FIRE_HITS)
 
 func _hint_on() -> bool:

@@ -12,4 +12,6 @@ func _setup() -> void:
 	hero_resist  = 0.15   ## o Jon fere pouco o Night King (~2 por golpe); quem mata são as torres de vidro de dragão
 	melee_damage = 22.0
 	char_folder  = "night_king"
-	sprite_px    = 143.0  ## PNG de 88 px a ~1,62× (boneco de 37 px → ≈ 60 px = mesma altura do Jon e do Vagante)
+	sprite_px    = 112.0  ## PNG de 112 px a 1,0× (maior que o Jon)
+	attack_frame_time = 0.14   ## 8 quadros: mesmo ritmo de antes (4 × 0,28)
+	attack_hit_frame  = 4

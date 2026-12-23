@@ -12,4 +12,6 @@ func _setup() -> void:
 	lives_damage = 1
 	gold_reward  = 10     ## 10 → 8 → 10 → 9 → 10 (pedido do usuário)
 	char_folder  = "skeleton"
-	sprite_px    = 67.0   ## esqueleto magro (01/12/2026): PNG de 40 px a ~1,67× (boneco de 36 px → ≈ 60 px = altura do Jon e do Night King)
+	sprite_px    = 96.0   ## PNG de 96 px a 1:1: encolher perdia detalhe
+	attack_frame_time = 0.14   ## 8 quadros: mesmo ritmo de antes (4 × 0,28)
+	attack_hit_frame  = 4

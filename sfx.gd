@@ -128,7 +128,7 @@ func play(name: String, volume_db := 0.0, pitch_jitter := 0.06) -> void:
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
 
-func play_music(name := "music") -> void:
+func play_music(name := "music_title") -> void:
 	if _music.playing and _music.stream == _stream(name):
 		return
 	var s := _stream(name)

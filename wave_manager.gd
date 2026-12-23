@@ -18,7 +18,7 @@ const _Dragon    = preload("res://dragon.gd")
 const WAVES := [
 	{"kind": "skeleton", "sends": 15, "interval": 3.3},   ## 30 esqueletos = 300 de ouro: 100 + 300 − 2 torres de flecha = 200 exatos para o fogovivo
 	{"kind": "wolf",     "sends": 14, "interval": 2.4},   ## 14 levas × 3 + 8 extras = 50 lobos
-	{"kind": "giant",    "sends": 2,  "interval": 9.0},   ## 2 caveirões (usuário: "só 2 já está bom")
+	{"kind": "giant",    "sends": 2,  "interval": 9.0},   ## 2 gigantes (usuário: "só 2 já está bom")
 	{"kind": "boss"},
 ]
 const BREAK_TIME := 8.0
@@ -38,8 +38,8 @@ var _break := 0.0
 var _boss = null
 var _boss_spawned := false
 var _finished := false
-var _giant = null               ## caveirão vivo (onda 3: um de cada vez)
-const GIANT_GAP := 4.0          ## s entre a morte de um caveirão e o próximo
+var _giant = null               ## gigante vivo (onda 3: um de cada vez)
+const GIANT_GAP := 4.0          ## s entre a morte de um gigante e o próximo
 
 func setup(map: Node2D, spawn_parent: Node2D) -> void:
 	_map          = map
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	if w.kind == "boss":
 		return   ## o dragão e o Night King cuidam do resto
 	if w.kind == "giant" and is_instance_valid(_giant):
-		## um caveirão por vez: o próximo só vem GIANT_GAP s depois de este morrer (ou passar)
+		## um gigante por vez: o próximo só vem GIANT_GAP s depois de este morrer (ou passar)
 		_cooldown = GIANT_GAP
 		return
 	if _sends_left > 0:
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 			_sends_left -= 1
 			if w.kind == "giant":
 				## um gigante por vez, alternando os lados, com 2 esqueletos de escolta
-				## só o caveirão (sem escolta), um por vez, pela estrada do MEIO
+				## só o gigante (sem escolta), um por vez, pela estrada do MEIO
 				## (usuário: "libera um esqueletão mesmo pelo meio, melhor")
 				_giant = _spawn_one(_Giant, "C")
 			elif w.kind == "wolf":

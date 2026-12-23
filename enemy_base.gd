@@ -218,11 +218,11 @@ func _on_attack_hit() -> void:
 			Sfx.play("melee_hit", -8.0)
 		_engaged_hero.take_damage(dmg)
 
-## tower_resist: multiplica o dano de torres/projéteis/queimadura (o caveirão é quase imune);
+## tower_resist: multiplica o dano de torres/projéteis/queimadura (o gigante é quase imune);
 ## o golpe do Jon (from_hero) ignora.
 var tower_resist := 1.0
 var crystal_resist := 1.0
-var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (caveirão sente mais que das outras torres)
+var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (gigante sente mais que das outras torres)
 
 var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
 var die_sound := "enemy_die"   ## esqueleto: pescoço quebrando (Freesound 144159); lobo: "wolf_die"
@@ -239,6 +239,11 @@ func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 	if hp <= 0.0:
 		Sfx.play(die_sound, -6.0, 0.1)
 		if bone_death and _anim and _anim._sprite and get_parent():
+			## morreu no meio do golpe: usa o 1º quadro do andar, senão o risco da arma cai junto com os ossos
+			if _anim._attacking:
+				_anim._frame = 0
+				_anim.play(false)
+				_anim._update_frame()
 			var fx := preload("res://bone_collapse.gd").new()
 			fx.global_position = global_position
 			get_parent().add_child(fx)

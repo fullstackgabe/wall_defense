@@ -4,7 +4,7 @@ extends "res://archer_tower.gd"
 ## Torre de Vidro de Dragão: um mago de capuz branco (da cintura para cima, saindo do topo
 ## da torre) com as mãos levantadas e um cristal de vidro de dragão girando acima delas.
 ## O cristal solta um RAIO ROXO CONSTANTE no alvo, tirando vida aos poucos (DPS); o dobro
-## no Night King (vidro de dragão mata White Walkers). O caveirão quase não sente (tower_resist).
+## no Night King (vidro de dragão mata White Walkers). O gigante quase não sente (tower_resist).
 
 var mage_path := "res://characters/dragonglass_tower/mage.png"   ## mage_black.png = versão de capuz preto
 const CRYSTAL_PATH := "res://characters/dragonglass_tower/crystal_float.png"

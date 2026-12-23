@@ -3,7 +3,7 @@ extends Node2D
 ## Pega o quadro atual do sprite, corta em pedacinhos (blocos de pixels opacos = "ossos") que
 ## despencam com gravidade até o chão, quicam, giram um pouco, ficam um instante e somem.
 
-const BLOCK := 5            ## lado do pedaço, em px da arte
+const PIECE := 8.0          ## lado do pedaço, em px do mundo
 const GRAVITY := 900.0
 const STAY := 1.1           ## tempo parado no chão antes de sumir
 const FADE := 0.5
@@ -22,6 +22,7 @@ func setup(sprite: Sprite2D) -> void:
 	if img.is_compressed():
 		img.decompress()
 	var k := sprite.scale.x
+	var block := maxi(4, roundi(PIECE / k))   ## em px da arte: mesmo tamanho na tela para qualquer sprite
 	var w := img.get_width()
 	var h := img.get_height()
 	var used := img.get_used_rect()
@@ -29,18 +30,18 @@ func setup(sprite: Sprite2D) -> void:
 	rng.randomize()
 	var top := float(used.position.y)
 	var bottom := float(used.end.y)
-	for by in range(used.position.y, used.end.y, BLOCK):
-		for bx in range(used.position.x, used.end.x, BLOCK):
+	for by in range(used.position.y, used.end.y, block):
+		for bx in range(used.position.x, used.end.x, block):
 			var n := 0
-			for yy in range(by, mini(by + BLOCK, h)):
-				for xx in range(bx, mini(bx + BLOCK, w)):
+			for yy in range(by, mini(by + block, h)):
+				for xx in range(bx, mini(bx + block, w)):
 					if img.get_pixel(xx, yy).a > 0.5:
 						n += 1
 			if n < 5:
 				continue
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(bx, by, mini(BLOCK, w - bx), mini(BLOCK, h - by))
+			at.region = Rect2(bx, by, mini(block, w - bx), mini(block, h - by))
 			var s := Sprite2D.new()
 			s.texture = at
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c611sruw31m8s"
+uid="uid://duhs4jchl1qq7"
 path="res://.godot/imported/frame_001.png-a61915b64967ef71911046d71c53bd8f.ctex"
 metadata={
 "vram_texture": false
@@ -17,6 +17,7 @@ dest_files=["res://.godot/imported/frame_001.png-a61915b64967ef71911046d71c53bd8
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
