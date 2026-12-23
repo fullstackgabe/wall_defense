@@ -26,10 +26,21 @@ static func bordered(bg: Color, border: Color, radius := 8, border_px := 3) -> S
 	s.border_width_right  = border_px
 	return s
 
-static func gold_button(btn: Button, normal: Color, hover: Color) -> void:
-	btn.add_theme_stylebox_override("normal", flat(normal, 6))
-	btn.add_theme_stylebox_override("hover",  flat(hover,  6))
-	btn.add_theme_color_override("font_color", NIGHT)
+## Botão de gelo com neve em cima (`tools/ice_button.py`), 252×72. `text_size` = tamanho da letra.
+const ICE_BUTTON := Vector2(252, 72)
+static func ice_button(btn: Button, text_size := 22) -> void:
+	btn.custom_minimum_size = ICE_BUTTON
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_size_override("font_size", text_size)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxTexture.new()
+		box.texture = preload("res://ui/ice_button_hover.png") if state in ["hover", "pressed"] else preload("res://ui/ice_button.png")
+		box.content_margin_top = 12.0   ## a neve ocupa o alto: o texto fica no meio do bloco
+		if state == "disabled":
+			box.modulate_color = Color(0.5, 0.56, 0.64)
+		btn.add_theme_stylebox_override(state, box)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
+		btn.add_theme_color_override(state, NIGHT)
 
 ## Telas desenhadas em 1280×720 ficam centralizadas quando a janela é mais larga/alta (aspect expand);
 ## `bg` (fundo escuro) estica até as bordas. `center_y` false = mantém a altura (botões do topo).

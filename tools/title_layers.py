@@ -36,7 +36,7 @@ def sky():
         for x in range(W):
             j = i + (1 if fr > 0.5 + 0.35 * (((x + y) % 2) - 0.5) else 0)
             put(img, x, y, SKY[min(j, len(SKY) - 1)])
-    for _ in range(140):                                   # estrelas fixas (as que piscam são do Godot)
+    for _ in range(65):                                   # estrelas fixas (as que piscam são do Godot)
         x, y = r.randrange(W), r.randrange(0, 95)
         put(img, x, y, STAR if r.random() < 0.3 else STAR2)
     cx, cy, rr = 300, 34, 13                               # lua cheia com manchas

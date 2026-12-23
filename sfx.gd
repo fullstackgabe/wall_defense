@@ -142,3 +142,27 @@ func play_music(name := "music") -> void:
 
 func stop_music() -> void:
 	_music.stop()
+
+## Vento da partida; `frost_wind.gd` manda a força da rajada (0 a 1).
+const WIND_GUST_DB := -17.0
+const WIND_CALM_DB := -30.0
+var _wind: AudioStreamPlayer
+
+func play_wind() -> void:
+	if _wind == null:
+		_wind = AudioStreamPlayer.new()
+		add_child(_wind)
+		var s := _stream("wind") as AudioStreamWAV
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_end = int(s.get_length() * s.mix_rate)
+		_wind.stream = s
+	set_wind(0.0)
+	_wind.play()
+
+func set_wind(gust: float) -> void:
+	if _wind:
+		_wind.volume_db = lerpf(WIND_CALM_DB, WIND_GUST_DB, gust)
+
+func stop_wind() -> void:
+	if _wind:
+		_wind.stop()

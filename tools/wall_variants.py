@@ -240,24 +240,6 @@ def v7():
     WOOD, WOOD2, FIRE, FIRE2 = hx("5a3b22"), hx("3b2615"), hx("ffb347"), hx("fff0a0")
     for sx, flights, run, start_y in ((fx + 60, 3, 44, 144),):   ## só 1 escadaria (usuário: "com poucas escadarias")
         y = start_y; x = sx; dirn = 1 if r.random() < 0.5 else -1
-        f = 0
-        while True:   ## sobe lances até a borda de cima (usuário: "a escada tem que dar no topo da muralha")
-            top_here = tops[(x + dirn * run) % W] + 1
-            last = y - (run - 1) // 3 - 3 <= top_here
-            if last: run = max(6, (y - top_here) * 3)
-            f += 1
-            for i in range(run):
-                yy = y - i // 3
-                put(img, x + dirn * i, yy, WOOD); put(img, x + dirn * i, yy + 1, WOOD2)
-                if i % 6 == 0: put(img, x + dirn * i, yy - 1, WOOD2)
-                if i % 11 == 0:
-                    for d in range(2, 6): put(img, x + dirn * i, yy + d, WOOD2)
-            ex, ey = x + dirn * (run - 1), y - (run - 1) // 3
-            for d in range(2, 6): put(img, ex, ey + d, WOOD2)
-            put(img, ex, ey - 4, FIRE); put(img, ex, ey - 5, FIRE2); put(img, ex + 1, ey - 4, FIRE)
-            ## (anel de luz em volta da tocha removido a pedido do usuário, 14/12)
-            x = ex; y = ey - 3; dirn = -dirn; run = 44
-            if last or f > 8: break
     # pingentes em grupos irregulares sob a neve do topo
     snow_cap(img, tops, hx("e6f8fb"), hx("bfe5ee"), r, drip=False)
     x = 0

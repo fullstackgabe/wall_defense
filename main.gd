@@ -39,6 +39,7 @@ func _ready() -> void:
 	Sfx.stop_music()   ## música só na tela inicial (usuário 14/12)
 	$Camera2D.zoom = Vector2(CAMERA_ZOOM, CAMERA_ZOOM)
 	$Camera2D.process_mode = Node.PROCESS_MODE_ALWAYS   ## recentraliza se a tela mudar de tamanho na pausa
+	add_child(preload("res://frost_wind.gd").new())
 	_tower_menu.scale = Vector2.ONE / CAMERA_ZOOM   # menu no mundo, mas do mesmo tamanho na tela
 	_wave_manager = _WaveManager.new()
 	add_child(_wave_manager)
@@ -93,12 +94,9 @@ func _build_respawn_ui() -> void:
 
 	_respawn_btn = Button.new()
 	_respawn_btn.text = "Ressuscitar"
-	_respawn_btn.custom_minimum_size = Vector2(200, 46)
-	_respawn_btn.position = Vector2(cx - 100, 12)
+	_respawn_btn.position = Vector2(cx - Styles.ICE_BUTTON.x / 2.0, 4)
 	_respawn_btn.disabled = true
-	_respawn_btn.add_theme_font_size_override("font_size", 14)
-	Styles.gold_button(_respawn_btn, Styles.GOLD, Styles.GOLD.lightened(0.2))
-	_respawn_btn.add_theme_color_override("font_color", Styles.NIGHT)
+	Styles.ice_button(_respawn_btn)
 	_respawn_btn.pressed.connect(_spawn_jon_snow)
 	_respawn_canvas.add_child(_respawn_btn)
 
@@ -106,7 +104,7 @@ func _build_respawn_ui() -> void:
 	_respawn_label.add_theme_color_override("font_color", Styles.SNOW)
 	_respawn_label.add_theme_font_size_override("font_size", 14)
 	_respawn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_respawn_label.position = Vector2(cx - 100, 64)
+	_respawn_label.position = Vector2(cx - 100, 80)
 	_respawn_label.custom_minimum_size = Vector2(200, 24)
 	_respawn_canvas.add_child(_respawn_label)
 
@@ -150,22 +148,20 @@ func _on_state_changed(new_state: GameState.State) -> void:
 		_show_game_over()
 
 func _show_game_over() -> void:
-	Sfx.stop_music()
+	Sfx.stop_wind()
 	_show_end("A MURALHA CAIU", Styles.BLOOD.lightened(0.3))
 
 ## O Night King morreu na onda final.
 func _show_victory() -> void:
-	Sfx.stop_music()
+	Sfx.stop_wind()
 	_show_end("VITÓRIA", Styles.ICE)
 
 func _show_end(text: String, color: Color) -> void:
 	var canvas := _overlay(text, color, "Jogar de novo", _restart)
 	var menu := Button.new()
 	menu.text = "Menu"
-	menu.custom_minimum_size = Vector2(200, 46)
-	menu.position = Vector2(1280 / 2.0 - 100, 420)
-	menu.add_theme_font_size_override("font_size", 16)
-	Styles.gold_button(menu, Styles.GOLD, Styles.GOLD.lightened(0.2))
+	menu.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, 426)
+	Styles.ice_button(menu)
 	menu.pressed.connect(func():
 		get_tree().paused = false
 		GameState.reset()
@@ -174,7 +170,7 @@ func _show_end(text: String, color: Color) -> void:
 	_tower_menu.hide_menu()
 	get_tree().paused = true
 
-## Fundo escuro + título + botão dourado (usado pelo início, vitória e derrota).
+## Fundo escuro + título + botão de gelo (usado pelo início, vitória e derrota).
 func _overlay(text: String, color: Color, btn_text: String, on_press: Callable) -> CanvasLayer:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 10
@@ -197,10 +193,8 @@ func _overlay(text: String, color: Color, btn_text: String, on_press: Callable) 
 
 	var btn := Button.new()
 	btn.text = btn_text
-	btn.custom_minimum_size = Vector2(200, 46)
-	btn.position = Vector2(1280 / 2.0 - 100, 360)
-	btn.add_theme_font_size_override("font_size", 16)
-	Styles.gold_button(btn, Styles.GOLD, Styles.GOLD.lightened(0.2))
+	btn.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, 350)
+	Styles.ice_button(btn)
 	if on_press.is_valid():
 		btn.pressed.connect(on_press)
 	canvas.add_child(btn)

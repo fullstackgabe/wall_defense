@@ -35,6 +35,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	get_tree().paused = false
+	Sfx.stop_wind()
 	Sfx.play_music("music_title")   ## "Night of the Streets [Horror/Suspense]" (OpenGameArt, CC0), escolha do usuário 14/12
 	_bg = Node2D.new()
 	add_child(_bg)
@@ -122,7 +123,7 @@ func _add_background() -> void:
 func _add_stars() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 7
-	for i in 40:   ## x de 0 a 1, vezes a largura da tela
+	for i in 20:   ## x de 0 a 1, vezes a largura da tela
 		_star_pts.append([Vector2(r.randf(), r.randf_range(0, 300)), r.randf() * TAU, r.randf_range(1.5, 4.0)])
 	_stars.draw.connect(func():
 		for s in _star_pts:
@@ -233,22 +234,22 @@ func _add_ui() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.size = Vector2(1280, 30)
 	sub.position = Vector2(0, 240)
-	sub.add_theme_font_size_override("font_size", 20)
-	sub.add_theme_color_override("font_color", Styles.ICE)
+	sub.add_theme_font_size_override("font_size", 24)
+	sub.add_theme_color_override("font_color", Color.WHITE)
 	sub.add_theme_color_override("font_outline_color", Styles.NIGHT)
-	sub.add_theme_constant_override("outline_size", 6)
+	sub.add_theme_constant_override("outline_size", 12)
 	ui.add_child(sub)
 	# respiração suave do título
 	var tw := create_tween().set_loops()
 	tw.tween_property(title, "modulate", Color(0.8, 0.92, 1.0), 2.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(title, "modulate", Color.WHITE, 2.2).set_trans(Tween.TRANS_SINE)
 
-	var play := _button("Jogar", Vector2(1280 / 2.0 - 110, 330))
+	var play := _button("Jogar", 322)
 	play.pressed.connect(func():
 		GameState.reset()
 		get_tree().change_scene_to_file("res://main.tscn"))
 	ui.add_child(play)
-	var how := _button("Como jogar", Vector2(1280 / 2.0 - 110, 394))
+	var how := _button("Como jogar", 396)
 	how.pressed.connect(func():
 		_help.visible = true)
 	ui.add_child(how)
@@ -256,14 +257,12 @@ func _add_ui() -> void:
 
 	ui.add_child(_help)
 
-func _button(text: String, pos: Vector2) -> Button:
+func _button(text: String, y: float) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(220, 50)
 	b.focus_mode = Control.FOCUS_NONE   ## sem contorno de foco depois do clique
-	b.position = pos
-	b.add_theme_font_size_override("font_size", 20)
-	Styles.gold_button(b, Styles.GOLD, Styles.GOLD.lightened(0.2))
+	b.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, y)
+	Styles.ice_button(b)
 	return b
 
 func _build_help() -> Control:
@@ -286,7 +285,7 @@ func _build_help() -> Control:
 	txt.add_theme_font_size_override("font_size", 24)
 	txt.add_theme_color_override("font_color", Styles.SNOW)
 	dim.add_child(txt)
-	var back := _button("Voltar", Vector2(1280 / 2.0 - 110, 560))
+	var back := _button("Voltar", 552)
 	back.pressed.connect(func():
 		dim.visible = false)
 	dim.add_child(back)
