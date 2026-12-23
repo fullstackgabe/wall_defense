@@ -18,6 +18,9 @@ const TOWER_DEFS := [
 	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
 	 "desc": "Rápida · fraca no Rei do Gelo",
 	 "script": "res://archer_tower.gd"},
+	{"type": "barracks",    "label": "Torre de Guardiões", "cost": 150, "locked": false,
+	 "desc": "3 soldados · seguram a estrada",
+	 "script": "res://guard_tower.gd"},
 	{"type": "wildfire",    "label": "Fogo Grego", "cost": 200, "locked": false,
 	 "desc": "Área · lentidão e queimadura",
 	 "script": "res://wildfire_tower.gd"},
@@ -70,8 +73,8 @@ func _build_ui() -> void:
 	var n := unlocked.size()
 	for i in n:
 		var d: Dictionary = unlocked[i]
-		## Espalha os botões no arco de cima do anel (de -150° a -30°).
-		var ang := deg_to_rad(-90.0 + (i - (n - 1) / 2.0) * (120.0 / maxf(1.0, n - 1.0) if n > 1 else 0.0))
+		## Espalha os botões no arco de cima do anel, 60° entre um e outro.
+		var ang := deg_to_rad(-90.0 + (i - (n - 1) / 2.0) * 60.0)
 		var center := Vector2(cos(ang), sin(ang)) * RING_R
 		var btn := _round_button(center)
 		## Desenho da torre ocupando o botão (recortado na parte desenhada do PNG).
@@ -191,17 +194,68 @@ func show_at_pad(pad) -> void:
 		b[2].visible = free
 	_sell_btn.visible = not free
 	_close_btn.visible = free
-	_title.visible = not free
+	_title.visible = not free and not pad.tower is GuardTower   ## sem frase na de guardiões (usuário)
+	_set_choosing(pad.tower if not free and pad.tower is GuardTower else null)
 	if free:
 		_refresh_buttons()
 	else:
 		_title.text = _get_tower_label(pad.tower)
 		_sell_btn.text = "Vender\n+%d" % sell_value(pad.tower.tower_type)
+	## torre de guardiões (usuário 22/12): "Vender" no alto e X no fundo, os dois dentro do círculo
+	var sell_y := RING_R
+	var close_y := RING_R
+	if _guard_tower:
+		var r := _guard_tower.RANGE_PX / scale.y   ## raio do círculo em px de tela
+		sell_y = -r + BTN_D / 2.0 + 6.0
+		## torre do pátio: o fundo do círculo passa da tela, o X sobe até aparecer
+		var bottom := _world(Vector2(0.0, get_viewport_rect().size.y)).y
+		close_y = minf(r - 26.0, (bottom - pad.global_position.y) / scale.y - 30.0)
+	_sell_btn.position = Vector2(0, sell_y) - Vector2(BTN_D, BTN_D) / 2.0
+	_close_btn.visible = free or _guard_tower != null
+	_close_btn.position = Vector2(0, close_y) - _close_btn.size / 2.0
 	position = pad.global_position
 	visible = true
 	queue_redraw()
 
+var _guard_tower: GuardTower = null
+
+func _set_choosing(t) -> void:
+	if is_instance_valid(_guard_tower):
+		_guard_tower.set_choosing(false)
+	_guard_tower = t
+	if t:
+		t.set_choosing(true)
+
+## Clique com a torre de guardiões selecionada (usuário 22/12): dentro do círculo manda os guardiões
+## e ela continua selecionada; fora do círculo ou no X, deseleciona. Outro slot ou torre abre o menu
+## dele. O herói não anda com esses cliques.
+func _place_guards(p: Vector2) -> void:
+	var t := _guard_tower
+	for pad in t._map().get_pads():
+		var on_pad: bool = absf(p.x - pad.global_position.x) <= 20.0 and absf(p.y - pad.global_position.y) <= 20.0
+		if on_pad or (pad.tower != null and pad.tower.hit_test(p)):
+			if pad.tower == t:
+				get_viewport().set_input_as_handled()
+			else:
+				hide_menu()
+			return
+	if p.distance_to(t.global_position) > t.RANGE_PX:
+		hide_menu()
+	else:
+		t.set_rally(p)
+	get_viewport().set_input_as_handled()
+
+## Posição do evento (mouse ou toque) no mundo.
+func _world(p: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * p
+
+## A formação de prévia acompanha o mouse.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and is_instance_valid(_guard_tower):
+		_guard_tower.aim = _world(event.position)
+
 func hide_menu() -> void:
+	_set_choosing(null)
 	visible = false
 	_current_pad = null
 	_hover_range = 0.0
@@ -212,7 +266,7 @@ func _on_gold_changed(_value: int) -> void:
 		_refresh_buttons()
 
 func _refresh_buttons() -> void:
-	_title.visible = _current_pad != null and not _current_pad.is_free()
+	_title.visible = _current_pad != null and not _current_pad.is_free() and _guard_tower == null
 	for b in _buttons:
 		var can: bool = GameState.gold >= b[1].cost
 		b[0].disabled = not can
@@ -234,6 +288,8 @@ func _on_unhover() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if _guard_tower:
+		return   ## sem anel: o alcance já aparece no chão
 	## Anel em volta do slot.
 	draw_arc(Vector2.ZERO, RING_R, 0.0, TAU, 64, Color(0.0, 0.0, 0.0, 0.35), 10.0)
 	draw_arc(Vector2.ZERO, RING_R, 0.0, TAU, 64, Color(Styles.GOLD, 0.8), 2.0)
@@ -268,5 +324,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			if get_local_mouse_position().length() > CLOSE_R:
+			if is_instance_valid(_guard_tower):
+				_place_guards(_world(mb.position))
+			elif get_local_mouse_position().length() > CLOSE_R:
 				hide_menu()

@@ -212,7 +212,7 @@ func _on_attack_hit() -> void:
 		if _engaged_hero.is_in_group("barricades"):
 			dmg *= barricade_mult
 			Sfx.play("barricade_hit", -6.0)
-		elif _engaged_hero is JonSnow:
+		elif _engaged_hero is JonSnow and not _engaged_hero is Guard:
 			Sfx.play("jon_hurt", -6.0)   ## o Jon levando golpe (usuário 14/12)
 		else:
 			Sfx.play("melee_hit", -8.0)

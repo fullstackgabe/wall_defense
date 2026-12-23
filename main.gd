@@ -13,7 +13,8 @@ const _JonSnow     = preload("res://jon_snow.gd")
 const _Hud         = preload("res://hud.gd")
 const Styles       = preload("res://styles.gd")
 
-const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTower, "wildfire": _WildfireTower }
+const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTower, "wildfire": _WildfireTower,
+	"barracks": preload("res://guard_tower.gd") }
 const JON_SNOW_SPAWN_CELL := Vector2i(20, 14)
 ## Câmera afastada: o fundo ilustrado (400×224 ×4 = 1600×896) preenche exatamente a
 ## tela de 1280×720 (zoom 720/896 ≈ 0.80); tela mais larga mostra o cenário espelhado (map._build_outside); o grid jogável ocupa os primeiros 880 px.

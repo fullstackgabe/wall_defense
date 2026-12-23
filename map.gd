@@ -111,7 +111,7 @@ func _on_solid_wall(pos: Vector2) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		if _on_solid_wall(get_global_mouse_position()):
+		if _on_solid_wall(get_canvas_transform().affine_inverse() * event.position):
 			get_viewport().set_input_as_handled()
 
 # ---------------------------------------------------------------------------

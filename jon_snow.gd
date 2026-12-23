@@ -395,7 +395,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
 		return
 
-	var click := get_global_mouse_position()
+	var click := get_canvas_transform().affine_inverse() * mb.position   ## a posição do clique ou toque
 	## Clique em qualquer lugar do mapa: o Jon vai até lá (não precisa selecionar antes).
 	## Exceções: menu de torre aberto, clique num slot/torre (abre o menu) e muralha sólida.
 	if _click_is_for_ui(click):
