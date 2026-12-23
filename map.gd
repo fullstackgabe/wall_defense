@@ -120,10 +120,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## O nó do inimigo é o pé e o corpo sobe a partir dele; nas estradas horizontais o pé
 ## no centro deixava o corpo na beira de cima. Descendo o pé, o corpo fica no meio da faixa.
 const PATH_FEET_DY := 14.0
+## As duas filas passam pelo portão mais perto do meio: o machado não raspa na moldura do arco.
+const GATE_LANE_DX := 8.0
 
 func _compute_paths() -> void:
-	for c in _PATH_A_CELLS: path_a.append(cell_to_world(c) + Vector2(0.0, PATH_FEET_DY))
-	for c in _PATH_B_CELLS: path_b.append(cell_to_world(c) + Vector2(0.0, PATH_FEET_DY))
+	for c in _PATH_A_CELLS: path_a.append(cell_to_world(c) + Vector2(GATE_LANE_DX if c.x == 19 else 0.0, PATH_FEET_DY))
+	for c in _PATH_B_CELLS: path_b.append(cell_to_world(c) + Vector2(-GATE_LANE_DX if c.x == 20 else 0.0, PATH_FEET_DY))
 
 ## "A"/"B": caminhos laterais com voltas; "C": reto pelo meio do buraco da muralha
 ## (x = 640), do topo até a base — usado pelo Night King.

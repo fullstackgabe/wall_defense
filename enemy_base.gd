@@ -82,7 +82,7 @@ func _tick_status(delta: float) -> void:
 
 var _burn_fx: Sprite2D = null
 
-const MELEE_RANGE  := 64.0   ## era 52; personagens ficaram 1,4× maiores (01/12/2026)
+const MELEE_RANGE  := 48.0   ## acompanha o tamanho dos personagens (era 64 antes de 23/12/2026)
 
 var _follower
 var _anim

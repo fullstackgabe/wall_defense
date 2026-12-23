@@ -7,7 +7,7 @@ extends JonSnow
 
 const GUARD_HP     := JonSnow.MAX_HP   ## a mesma vida do herói (usuário)
 const GUARD_DAMAGE := 6.0      ## menos que o herói (15); um golpe só não mata ninguém
-const ART_SCALE    := 1.0      ## desenho 1:1, no mesmo padrão do Jon (~74 px)
+const ART_SCALE    := 0.7      ## 70% do desenho, no mesmo padrão do Jon (usuário 23/12)
 const LEASH        := 125.0    ## só luta com inimigo a até isso do centro da formação (os 3 no mesmo)
 const REGEN_AFTER  := 5.0
 const REGEN        := 0.10     ## fração da vida por segundo fora de combate
@@ -142,7 +142,7 @@ func _make_room(to: Vector2) -> void:
 		if h == self or not h is Guard or h.flank == 0.0 and flank == 0.0:
 			continue
 		var away: Vector2 = global_position - h.global_position
-		if away.length() >= 32.0 or flank == 0.0:
+		if away.length() >= 24.0 or flank == 0.0:
 			continue
 		var side := away.normalized() if away.length() > 1.0 else Vector2(0, flank)
 		if (to - side * 4.0).length() < MELEE_RANGE - 4.0 or side.dot(to) > 0.0:
@@ -153,7 +153,7 @@ func _make_room(to: Vector2) -> void:
 ## De onde este guardião bate: do lado do posto, aberto para o seu flanco (não ficam empilhados).
 func _attack_spot(e: Node2D) -> Vector2:
 	var back := e.global_position.direction_to(center)
-	var p := e.global_position + back * (56.0 if flank == 0.0 else 38.0) + back.orthogonal() * flank * -40.0
+	var p := e.global_position + back * (40.0 if flank == 0.0 else 28.0) + back.orthogonal() * flank * -28.0
 	p.y = maxf(p.y, GATEHOUSE_BOTTOM + BODY_RADIUS + 4.0)
 	return p
 

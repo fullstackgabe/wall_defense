@@ -15,4 +15,4 @@ func _setup() -> void:
 	gold_reward  = 4      ## 50 lobos × 4 = 200
 	char_folder  = "wolf"
 	fire_weakness = 2.4   ## acerto direto da bola mata: (12 explosão + 6/s × 4 s queimadura) × 2,4 ≈ 86 ≥ 80 de vida; só pisar no fogo depois (≈ 58) não mata
-	sprite_px    = 84.0   ## PNG de 84 px a 1,0× (o lobo tem ≈ 47 px de altura; personagens ≈ 60)
+	sprite_px    = 58.8    ## 70% do PNG (usuário 23/12: personagens menores)

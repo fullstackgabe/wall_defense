@@ -25,7 +25,7 @@ const SOLID_RECTS := [
 const STUCK_TIME := 0.5
 
 const MOVE_SPEED    := 80.0
-const MELEE_RANGE   := 64.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
+const MELEE_RANGE   := 48.0      ## igual ao EnemyBase.MELEE_RANGE: alcança quem o ataca
 const BODY_RADIUS   := 12.0
 const CHASE_RANGE   := 100.0     ## só vai atrás de inimigo a até 100 px (era 160; pedido do usuário)
 const ATTACK_DAMAGE := 15.0   ## 11 → 18 → 14 → 16 → 15 (equilíbrio 01/12/2026)
@@ -64,7 +64,7 @@ func _ready() -> void:
 	add_to_group("heroes")
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
-	_anim.setup("jon_snow", 88.0)   ## PNG de 88 px a 1:1
+	_anim.setup("jon_snow", 61.6)   ## 70% do PNG de 88 px (usuário 23/12: personagens menores)
 	_anim.attack_interval = 0.14   ## 8 quadros: mesmo ritmo de antes (4 × 0,28)
 	_anim.hit_frame = 4
 	_anim.attack_hit.connect(_on_attack_hit)

@@ -12,7 +12,7 @@ func _setup() -> void:
 	lives_damage = 2
 	gold_reward  = 50     ## 2 × 50 = 100 → com os 200 dos lobos, 300 antes do Night King
 	char_folder  = "giant"
-	sprite_px    = 140.0   ## PNG de 112 px a 1,25× (≈ 126 px de altura, a do antigo caveirão)
+	sprite_px    = 98.0    ## 70% de 140 (usuário 23/12: personagens menores)
 	walk_frame_time   = 0.24   ## passos pesados e pausados (padrão 0,12)
 	attack_frame_time = 0.17   ## 8 quadros: mesmo ritmo de antes (4 × 0,34)
 	attack_hit_frame  = 4
