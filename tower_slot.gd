@@ -9,10 +9,15 @@ const PAD_HOV_RING := Color(1.0, 0.85, 0.30)
 var cell: Vector2i = Vector2i(-1, -1)
 var tower: Node2D  = null   ## null = free
 var _hovered: bool = false
+var _ground: Node2D        ## círculo de pedra e sombra: no chão, embaixo de quem passa
 
 signal pad_clicked(pad)
 
 func _ready() -> void:
+	_ground = Node2D.new()
+	_ground.z_index = -1
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 	collision_layer  = 2
 	collision_mask   = 0
 	monitorable      = false
@@ -39,7 +44,7 @@ func place_tower(t: Node2D) -> void:
 	tower = t
 	t.position = Vector2.ZERO
 	add_child(t)
-	queue_redraw()
+	_ground.queue_redraw()
 
 ## Remove installed tower (for sell / move).
 func remove_tower() -> Node2D:
@@ -48,26 +53,26 @@ func remove_tower() -> Node2D:
 	remove_child(tower)
 	var t := tower
 	tower = null
-	queue_redraw()
+	_ground.queue_redraw()
 	return t
 
-func _draw() -> void:
+func _draw_ground() -> void:
 	## Plataforma redonda de pedra (estilo Kingdom Rush); dourada no hover.
 	if tower != null:
-		draw_circle(Vector2(0, 6), 17.0, Color(0, 0, 0, 0.25))   # sombra da torre
+		_ground.draw_circle(Vector2(0, 6), 17.0, Color(0, 0, 0, 0.25))   # sombra da torre
 		return
-	draw_circle(Vector2(0, 3), 19.0, Color(0, 0, 0, 0.3))      # sombra
-	draw_circle(Vector2.ZERO, 18.0, PAD_STONE_DK)
-	draw_circle(Vector2.ZERO, 14.5, PAD_STONE)
-	draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 32, PAD_HOV_RING if _hovered else PAD_STONE_DK.darkened(0.4), 2.0)
+	_ground.draw_circle(Vector2(0, 3), 19.0, Color(0, 0, 0, 0.3))      # sombra
+	_ground.draw_circle(Vector2.ZERO, 18.0, PAD_STONE_DK)
+	_ground.draw_circle(Vector2.ZERO, 14.5, PAD_STONE)
+	_ground.draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 32, PAD_HOV_RING if _hovered else PAD_STONE_DK.darkened(0.4), 2.0)
 
 func _on_mouse_entered() -> void:
 	_hovered = true
-	queue_redraw()
+	_ground.queue_redraw()
 
 func _on_mouse_exited() -> void:
 	_hovered = false
-	queue_redraw()
+	_ground.queue_redraw()
 
 ## O sprite da torre é bem maior que o slot: cliques no corpo da torre
 ## também abrem o menu (a área física do slot só cobre a base).

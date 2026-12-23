@@ -229,6 +229,7 @@ func _load_background() -> void:
 	bg.centered       = false
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.scale = Vector2.ONE * float(COLS * TILE_SIZE) / tex.get_width()   # escala inteira (×4), sem distorcer
+	bg.z_index = -2   ## chão: sempre embaixo dos círculos de torre (z -1) e dos bonecos (z 0)
 	add_child(bg)
 	move_child(bg, 0)
 	_build_outside(tex, bg.scale.x)
@@ -267,7 +268,7 @@ func _outside_piece(tex: Texture2D, k: float, region: Rect2, pos: Vector2) -> Sp
 	s.region_rect    = region
 	s.scale          = Vector2.ONE * k
 	s.position       = pos
-	s.z_index        = -1
+	s.z_index        = -3
 	add_child(s)
 	return s
 

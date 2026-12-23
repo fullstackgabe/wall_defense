@@ -52,7 +52,6 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	var hud = _Hud.new()
 	add_child(hud)
-	hud.set_total_waves(_wave_manager.total_waves())
 	_wave_manager.wave_changed.connect(hud.set_wave)
 	## espada de fogo: carrega com as mortes, ativa por um tempo ao clicar
 	_hud = hud   ## a espada de fogo só carrega com golpes do Jon (ligado em _spawn_jon_snow)
@@ -141,7 +140,7 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 			t.queue_free()
 		return
 	var script = TOWER_SCRIPTS.get(tower_type)
-	if script and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
+	if script and not _tower_menu.already_built(tower_type, pad) and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
 		pad.place_tower(script.new())
 
 func _on_state_changed(new_state: GameState.State) -> void:

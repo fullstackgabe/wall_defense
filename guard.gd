@@ -5,9 +5,9 @@ extends JonSnow
 ## mas não obedece ao clique no mapa: fica no posto dado pela torre, sai para lutar com quem chega
 ## perto do posto e volta.
 
-const GUARD_HP     := 180.0
+const GUARD_HP     := JonSnow.MAX_HP   ## a mesma vida do herói (usuário)
 const GUARD_DAMAGE := 6.0      ## menos que o herói (15); um golpe só não mata ninguém
-const HEIGHT_PX    := 48.0     ## 80% do herói (60)
+const ART_SCALE    := 1.0      ## desenho 1:1, no mesmo padrão do Jon (~74 px)
 const LEASH        := 125.0    ## só luta com inimigo a até isso do centro da formação (os 3 no mesmo)
 const REGEN_AFTER  := 5.0
 const REGEN        := 0.10     ## fração da vida por segundo fora de combate
@@ -37,7 +37,7 @@ func _ready() -> void:
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
 	var art: Texture2D = load("res://characters/%s/stopped.png" % folder)
-	_anim.setup(folder, art.get_width() * HEIGHT_PX / art.get_image().get_used_rect().size.y)
+	_anim.setup(folder, art.get_width() * ART_SCALE)
 	_anim.attack_interval = 0.14   ## 8 quadros: um golpe no mesmo tempo do herói (4 × 0,28)
 	_anim.hit_frame = 4
 	for d in ["south", "west", "north", "east"]:

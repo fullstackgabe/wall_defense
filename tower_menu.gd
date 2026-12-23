@@ -14,17 +14,19 @@ signal tower_chosen(tower_type, pad)
 signal cancelled
 
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
+## Preços (23/12): uma de cada = 550. A partida dá 800 até o chefe: sobram 250 para refazer a
+## Obsidiana se o dragão a quebrar.
 const TOWER_DEFS := [
 	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
 	 "desc": "Rápida · fraca no Rei do Gelo",
 	 "script": "res://archer_tower.gd"},
-	{"type": "barracks",    "label": "Torre de Guardiões", "cost": 150, "locked": false,
+	{"type": "barracks",    "label": "Torre de Guardiões", "cost": 100, "locked": false,
 	 "desc": "3 soldados · seguram a estrada",
 	 "script": "res://guard_tower.gd"},
-	{"type": "wildfire",    "label": "Fogo Grego", "cost": 200, "locked": false,
+	{"type": "wildfire",    "label": "Fogo Grego", "cost": 150, "locked": false,
 	 "desc": "Área · lentidão e queimadura",
 	 "script": "res://wildfire_tower.gd"},
-	{"type": "dragonglass", "label": "Obsidiana", "cost": 300, "locked": false,
+	{"type": "dragonglass", "label": "Obsidiana", "cost": 200, "locked": false,
 	 "desc": "Forte · mata o Rei do Gelo",
 	 "script": "res://dragonglass_tower.gd"},
 ]
@@ -268,14 +270,14 @@ func _on_gold_changed(_value: int) -> void:
 func _refresh_buttons() -> void:
 	_title.visible = _current_pad != null and not _current_pad.is_free() and _guard_tower == null
 	for b in _buttons:
-		var can: bool = GameState.gold >= b[1].cost
+		var can: bool = GameState.gold >= b[1].cost and not already_built(b[1].type, _current_pad)
 		b[0].disabled = not can
 		b[0].modulate = Color.WHITE if can else Color(0.75, 0.75, 0.8)
 		b[2].modulate = Color.WHITE if can else Color(0.7, 0.7, 0.7)
 
 func _on_hover(d: Dictionary) -> void:
 	## Texto curto: nome + uma frase (pedido do usuário; os números ficam no CLAUDE.md).
-	var txt: String = "%s\n%s" % [d.label, d.get("desc", "")]
+	var txt: String = "%s\n%s" % [d.label, "Você já tem uma" if already_built(d.type, _current_pad) else d.get("desc", "")]
 	_info_label.text = txt
 	_info.reset_size()
 	var sz := _info.get_combined_minimum_size()
@@ -301,6 +303,12 @@ func get_cost(tower_type: String) -> int:
 		if t.type == tower_type:
 			return t.cost
 	return 0
+
+## Só uma torre de cada tipo no mapa (usuário 23/12); vendida, libera de novo.
+func already_built(tower_type: String, pad) -> bool:
+	if pad == null:
+		return false
+	return pad.get_parent().get_pads().any(func(p): return p.tower != null and p.tower.tower_type == tower_type)
 
 func sell_value(tower_type: String) -> int:
 	return int(get_cost(tower_type) * SELL_REFUND)

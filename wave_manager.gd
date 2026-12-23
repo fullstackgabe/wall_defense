@@ -46,9 +46,6 @@ func setup(map: Node2D, spawn_parent: Node2D) -> void:
 	_spawn_parent = spawn_parent
 	_break = FIRST_DELAY
 
-func total_waves() -> int:
-	return WAVES.size()
-
 func _process(delta: float) -> void:
 	if _finished or GameState.state == GameState.State.GAME_OVER:
 		return

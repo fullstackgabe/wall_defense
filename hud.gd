@@ -7,7 +7,6 @@ extends CanvasLayer
 var _gold_label:  Label
 var _lives_label: Label
 var _wave_label:  Label
-var _total_waves := 3
 
 var sword_power: Control   ## sword_power.gd
 
@@ -37,7 +36,7 @@ func _build_ui() -> void:
 	hbox.add_child(_lives_label)
 	_wave_label = _make_label(Styles.ICE)
 	hbox.add_child(_wave_label)
-	_wave_label.text = "Onda: 1/%d" % _total_waves
+	_wave_label.text = "Onda 1"
 
 	## Poder: espada de fogo do Jon (canto inferior direito), carrega matando inimigos
 	sword_power = preload("res://sword_power.gd").new()
@@ -56,12 +55,8 @@ func _on_gold_changed(value: int) -> void:
 	_gold_label.text = "Ouro: %d" % value
 
 
-func set_total_waves(n: int) -> void:
-	_total_waves = n
-	_wave_label.text = "Onda: 1/%d" % n
-
 func set_wave(n: int) -> void:
-	_wave_label.text = "Onda: %d/%d" % [maxi(n, 1), _total_waves]
+	_wave_label.text = "Onda %d" % maxi(n, 1)
 
 func _on_lives_changed(value: int) -> void:
 	_lives_label.text = "Vidas: %d" % value

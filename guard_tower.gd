@@ -5,14 +5,14 @@ extends ArcherTower
 ## no chão (tower_menu.gd) muda o posto, sempre dentro do alcance.
 
 const GUARDS    := ["guard_axe", "guard_spear", "guard_sword"]
-const RESPAWN   := 12.0        ## s até um guardião morto sair da torre de novo
+const RESPAWN   := 30.0        ## s até cada guardião morto voltar sozinho; igual ao herói (main.RESPAWN_DELAY)
 const DOOR      := Vector2(0, 22)
 const MIN_Y     := 604.0       ## logo abaixo da guarita: posto sempre do lado de dentro da muralha
 const MAX_Y     := 850.0
 ## Formação de batalha: um na frente (de onde o inimigo vem) e dois atrás, um de cada lado.
 const FRONT     := 28.0
 const BACK      := 16.0
-const SIDE      := 32.0
+const SIDE      := 40.0
 const BLUE      := Color(0.55, 0.85, 1.0)
 
 var rally := Vector2.ZERO
@@ -24,6 +24,7 @@ var _up := false               ## formação virada para cima (senão, de lado)
 var _orders := 0
 var aim := Vector2.ZERO        ## onde o mouse está (tower_menu.gd)
 var _t := 0.0
+var _ground: Node2D            ## alcance e marca do posto: no chão, embaixo dos bonecos
 
 func _init() -> void:
 	tower_type = "barracks"
@@ -34,8 +35,11 @@ func _init() -> void:
 	icon_path = sprite_path
 	turret_folder = ""
 
-func _build_range_area() -> void:
-	pass   ## não mira em ninguém
+func _build_range_area() -> void:   ## não mira em ninguém
+	_ground = Node2D.new()
+	_ground.z_index = -1
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 
 func _map() -> Node2D:
 	return get_parent().get_parent()
@@ -52,7 +56,7 @@ func _process(delta: float) -> void:
 		if _wait[i] <= 0.0:
 			_spawn(i)
 	if _choosing:
-		queue_redraw()
+		_ground.queue_redraw()
 
 func _spawn(i: int) -> void:
 	var g := Guard.new()
@@ -126,16 +130,16 @@ func facing(at: Vector2) -> Vector2:
 func set_choosing(on: bool) -> void:
 	_choosing = on
 	aim = rally
-	queue_redraw()
+	_ground.queue_redraw()
 
-func _draw() -> void:
+func _draw_ground() -> void:
 	if not _choosing:
 		return
-	draw_circle(Vector2.ZERO, RANGE_PX, Color(BLUE, 0.10))
-	draw_arc(Vector2.ZERO, RANGE_PX, 0.0, TAU, 96, Color(BLUE, 0.75), 3.0)
+	_ground.draw_circle(Vector2.ZERO, RANGE_PX, Color(BLUE, 0.10))
+	_ground.draw_arc(Vector2.ZERO, RANGE_PX, 0.0, TAU, 96, Color(BLUE, 0.75), 3.0)
 	## uma bolinha só, no centro de onde eles vão ficar
 	var a := 0.8 + 0.2 * sin(_t * 6.0)
-	draw_set_transform(clamp_rally(aim) - global_position, 0.0, Vector2(1.0, 0.55))
-	draw_circle(Vector2.ZERO, 26.0, Color(BLUE, a * 0.4))
-	draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 32, Color(0.85, 0.96, 1.0, a), 4.0)
-	draw_set_transform(Vector2.ZERO)
+	_ground.draw_set_transform(clamp_rally(aim) - global_position, 0.0, Vector2(1.0, 0.55))
+	_ground.draw_circle(Vector2.ZERO, 26.0, Color(BLUE, a * 0.4))
+	_ground.draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 32, Color(0.85, 0.96, 1.0, a), 4.0)
+	_ground.draw_set_transform(Vector2.ZERO)
