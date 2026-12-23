@@ -236,9 +236,10 @@ func _load_background() -> void:
 	move_child(bg, 0)
 	_build_outside(tex, bg.scale.x)
 
-## Tela mais larga (celular) ou mais alta (tablet) que 16:9: o cenário continua em volta do mapa,
-## escurecido para mostrar que ali não se joga. Em 16:9 fica tudo fora da tela.
-const OUTSIDE_SHADE := Color(0.02, 0.04, 0.09, 0.62)
+## Tela mais larga que 16:9: a floresta, a muralha e o pátio continuam dos lados, sem estradas e sem
+## escurecer (map_sides.png, feito por tools/map_sides.py). Mais alta (tablet): repete em cima e embaixo;
+## os inimigos surgem e somem aos poucos na borda do mapa (EnemyBase._fade_edges).
+const SIDES_PATH := "res://backgrounds/map_sides.png"
 const TOP_ROWS    := 64.0    ## linhas do fundo (px da arte) só com árvores e estradas verticais
 const BOTTOM_ROWS := 40.0    ## idem no pátio
 
@@ -246,20 +247,13 @@ func _build_outside(tex: Texture2D, k: float) -> void:
 	var map_size := tex.get_size() * k
 	var tw := float(tex.get_width())
 	var th := float(tex.get_height())
-	for gx in [-1, 1]:   ## lados: espelhado, emenda certinho na muralha e nas estradas
-		_outside_piece(tex, k, Rect2(0, 0, tw, th), Vector2(gx * map_size.x, 0)).flip_h = true
+	var sides: Texture2D = load(SIDES_PATH)
+	_outside_piece(sides, k, Rect2(0, 0, tw, th), Vector2(-map_size.x, 0))
+	_outside_piece(sides, k, Rect2(tw, 0, tw, th), Vector2(map_size.x, 0))
 	for i in [1, 2, 3]:  ## em cima e embaixo: repete a faixa da borda (espelhado deixaria as árvores de ponta-cabeça)
-		_outside_piece(tex, k, Rect2(0, 0, tw, TOP_ROWS), Vector2(0, -i * TOP_ROWS * k))
-		_outside_piece(tex, k, Rect2(0, th - BOTTOM_ROWS, tw, BOTTOM_ROWS), Vector2(0, map_size.y + (i - 1) * BOTTOM_ROWS * k))
-	## por cima dos bonecos (que entram e saem pela borda), abaixo do dragão e do menu de torre
-	var w := map_size.x
-	var h := map_size.y
-	for r in [Rect2(-w, -h, w, h * 3.0), Rect2(w, -h, w, h * 3.0), Rect2(0, -h, w, h), Rect2(0, h, w, h)]:
-		var shade := Polygon2D.new()
-		shade.color   = OUTSIDE_SHADE
-		shade.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-		shade.z_index = 100
-		add_child(shade)
+		for part in [[sides, 0.0, -map_size.x], [tex, 0.0, 0.0], [sides, tw, map_size.x]]:
+			_outside_piece(part[0], k, Rect2(part[1], 0, tw, TOP_ROWS), Vector2(part[2], -i * TOP_ROWS * k))
+			_outside_piece(part[0], k, Rect2(part[1], th - BOTTOM_ROWS, tw, BOTTOM_ROWS), Vector2(part[2], map_size.y + (i - 1) * BOTTOM_ROWS * k))
 
 func _outside_piece(tex: Texture2D, k: float, region: Rect2, pos: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()

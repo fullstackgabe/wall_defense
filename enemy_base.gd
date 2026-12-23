@@ -143,7 +143,15 @@ func get_remaining() -> float:
 
 # ---------------------------------------------------------------------------
 
+## Tela mais alta que o mapa (tablet): as bordas de cima e de baixo aparecem, então o inimigo surge e
+## some aos poucos em vez de pipocar. Em 16:9 ou mais larga a borda fica fora da tela.
+func _fade_edges() -> void:
+	var view := get_viewport_rect().size
+	if view.y > 721.0:
+		modulate.a = clampf(minf(global_position.y - 10.0, get_remaining()) / 50.0, 0.0, 1.0)
+
 func _process(delta: float) -> void:
+	_fade_edges()
 	_tick_status(delta)
 	if not is_inside_tree() or hp <= 0.0:
 		return

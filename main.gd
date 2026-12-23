@@ -17,7 +17,7 @@ const TOWER_SCRIPTS := { "archer": _ArcherTower, "dragonglass": _DragonglassTowe
 	"barracks": preload("res://guard_tower.gd") }
 const JON_SNOW_SPAWN_CELL := Vector2i(20, 14)
 ## Câmera afastada: o fundo ilustrado (400×224 ×4 = 1600×896) preenche exatamente a
-## tela de 1280×720 (zoom 720/896 ≈ 0.80); tela mais larga mostra o cenário espelhado (map._build_outside); o grid jogável ocupa os primeiros 880 px.
+## tela de 1280×720 (zoom 720/896 ≈ 0.80); tela mais larga mostra mais floresta, muralha e pátio (map._build_outside); o grid jogável ocupa os primeiros 880 px.
 const CAMERA_ZOOM := 720.0 / 896.0
 const RESPAWN_DELAY := 30.0   ## s até poder ressuscitar o Jon (usuário: 30 s)
 
